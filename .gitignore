@@ -1,0 +1,7 @@
+/build_*/
+/.vscode/
+/tmp/
+/materials/
+
+/third_party/rknn/rknpu2/Linux/
+/third_party/rknn/rknpu2/include/

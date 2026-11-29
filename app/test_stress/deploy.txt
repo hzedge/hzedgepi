@@ -1,0 +1,15 @@
+Deploy to board:
+
+~tests/test_stress/
+├── app_stress_test
+├── video_config.json
+├── led_config.json
+│   
+├── models/
+│   ├── yolo11_rk3566.rknn
+│   └── coco_80_labels_list.txt
+│
+└── log/           # this dir is generated automatically
+
+# run this demo:
+./app_stress_test

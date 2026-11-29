@@ -1,0 +1,13 @@
+# Third-Party Notices
+
+The current project contains or depends on codes and binary files whose copyrights belong to their respective owners, listed as below:
+
+| components                                                   | origin                                          | license                                                      | notes                                                        |
+| ------------------------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| rknn_model_zoo (yolo11 demo and its utils)             | https://github.com/airockchip/rknn_model_zoo    | Apache-2.0                                                   | see third_party/rknn/rknn_zoo_utils/ and mod_video/engine/   |
+| RKNN Runtime (librknnrt.so / rknn_api.h, this project do NOT provide the original files of this library, users should download it BY THEMSELVES) | https://github.com/airockchip/rknn-toolkit2     | license of Rockchip（RKNN SDK license）                      | see third_party/rknn/rknpu2/                                 |
+| TensorFlow Lite (libtensorflow-lite.so / c_api.h, this project do NOT provide the original files of this library, users should download it BY THEMSELVES) | https://github.com/tensorflow/tensorflow        | Apache-2.0                                                   | mod_audio depends on this lib，mod_video depends on this lib only if DISABLE_RKNN=ON |
+| libyuv                                                       | https://chromium.googlesource.com/libyuv/libyuv | BSD 3-Clause                                                 | see third_party/libyuv/ (Modifications see Modifications_to_libyuv under said dir) |
+| moodycamel/concurrentqueue                                   | https://github.com/cameron314/concurrentqueue   | Dual: Simplified BSD (2-Clause) / Boost Software License 1.0; lightweightsemaphore.h under zlib | see third_party/moodycamel/                                  |
+| RapidJSON                                                    | https://github.com/Tencent/rapidjson            | MIT                                                          | see third_party/rapidjson/                                   |
+| spdlog                                                       | https://github.com/gabime/spdlog                | MIT（depends on fmt, MIT）                                   | see third_party/spdlog/                                      |

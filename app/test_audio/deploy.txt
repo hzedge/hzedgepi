@@ -1,0 +1,17 @@
+Deploy to board:
+
+~tests/test_audio/
+├── app_wakeword_demo
+├── audio_config.json
+├── video_config.json
+├── led_config.json
+│   
+├── models/
+│   ├── yolo11_rk3566.rknn
+│   ├── coco_80_labels_list.txt
+│   └── ds_cnn_l_quantized.tflite
+│
+└── log/           # this dir is generated automatically
+
+# run this demo:
+./app_wakeword_demo

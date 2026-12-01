@@ -13,7 +13,7 @@
 - postprocess.cc：
   1. 删除顶部`#define LABEL_NALE_TXT_PATH "./model/coco_80_labels_list.txt"`；
   2. `init_post_process()`增加`const char* label_path`参数，标签路径改由外部传入；
-  3. `loadLabelName()`增加对`readLines()`返回值的检查（失败返回-1）。
+  3. `loadLabelName()`增加资源释放以及对`readLines()`返回值的检查（失败返回-1）。
   4. 删除RV1106_1103/RKNPU1平台分支（process_i8_rv1106、process_u8及辅助函数
      qnt_f32_to_affine_u8/deqnt_affine_u8_to_f32），删除未使用的sigmoid/unsigmoid；
      post_process()简化为仅保留RKNPU2路径（i8 + fp32）。

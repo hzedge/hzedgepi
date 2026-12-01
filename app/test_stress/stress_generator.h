@@ -49,7 +49,7 @@ public:
 protected:
     void regEventHandlers(KeyedEventHandlers& out) override
     {
-        out.emplace(DeliveryKey{MODULE_SYSTEM_CONTROL, SYSCTRL_SYSTEM_STARTED},
+        out.emplace(DeliveryKey{MODULE_SYSTEM_CONTROL, EVENT_SYSCTRL_SYSTEM_STARTED},
                     bindHandler(this, &StressGenerator::onSystemStarted));
     }
 
@@ -82,7 +82,7 @@ private:
             // 1) 消息洪峰：批量开灯（短定时熄灭）
             for (std::uint32_t i = 0; i < burstSize_; ++i)
             {
-                (void)sendMessage(MODULE_LED, LED_TURN_ON, LedTurnOnData{true, ledDelayMs_});
+                (void)sendMessage(MODULE_LED, MESSAGE_LED_TURN_ON, LedTurnOnData{true, ledDelayMs_});
             }
             sentMsg += burstSize_;
 

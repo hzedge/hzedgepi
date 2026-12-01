@@ -37,7 +37,7 @@ public:
     AudioService(const AudioService&) = delete;
     AudioService& operator=(const AudioService&) = delete;
 
-    bool init(const AudioAppConfig& cfg);   // 打开 ALSA + 加载两个模型
+    bool init(const AudioAppConfig& cfg);   // 打开ALSA + 加载模型
     void start(WordDetectedCallback cb);    // 启动采集/推理线程
     void stop();                            // 置停止标志并 join
 

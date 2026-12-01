@@ -39,9 +39,9 @@ public:
 protected:
     void regEventHandlers(KeyedEventHandlers& out) override
     {
-        out.emplace(DeliveryKey{MODULE_SYSTEM_CONTROL, SYSCTRL_SYSTEM_STARTED},
+        out.emplace(DeliveryKey{MODULE_SYSTEM_CONTROL, EVENT_SYSCTRL_SYSTEM_STARTED},
                     bindHandler(this, &StressPipelineController::onSystemStarted));
-        out.emplace(DeliveryKey{MODULE_VIDEO, VIDEO_PERSON_DETECTED},
+        out.emplace(DeliveryKey{MODULE_VIDEO, EVENT_VIDEO_PERSON_DETECTED},
                     bindHandler(this, &StressPipelineController::onPersonDetected));
     }
 
@@ -62,7 +62,7 @@ private:
             logInfo("StressPipelineController::onPersonDetected(): person detected (count={}), light LED 1s",
                          p.count);
         }
-        (void)sendMessage(MODULE_LED, LED_TURN_ON, LedTurnOnData{true, 1000});
+        (void)sendMessage(MODULE_LED, MESSAGE_LED_TURN_ON, LedTurnOnData{true, 1000});
     }
 };
 

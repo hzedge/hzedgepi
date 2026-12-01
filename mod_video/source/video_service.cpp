@@ -9,11 +9,16 @@ VideoService::VideoService() = default;
 
 VideoService::~VideoService()
 {
-    stop();
+    release();
 }
 
 bool VideoService::init(const VideoAppConfig& cfg)
 {
+    if (inited_.load(std::memory_order_acquire))
+    {
+        return true;
+    }
+
     cfg_ = cfg;
 
     logInfo("VideoService::init(): opening camera {} ({}x{}@{}fps)",
@@ -27,33 +32,43 @@ bool VideoService::init(const VideoAppConfig& cfg)
     logInfo("VideoService::init(): camera opened: {}", cfg_.device);
 
 #ifndef DISABLE_RKNN
-    init_post_process(cfg_.labelPath.c_str());
+    if (0 != init_post_process(cfg_.labelPath.c_str()))
+    {
+        logCritical("VideoService::init(): labels init failed");
+        cap_.close();
+        return false;
+    }
     if (0 != init_yolo11_model(cfg_.modelPath.c_str(), &rknnAppCtx_))
     {
         logCritical("VideoService::init(): model init failed");
+        deinit_post_process();
+        cap_.close();
         return false;
     }
 #else
     if (0 != init_ssd_labels(cfg_.labelPath.c_str()))
     {
         logCritical("VideoService::init(): labels init failed");
+        cap_.close();
         return false;
     }
     if (0 != init_ssd_model(cfg_.modelPath.c_str(), cfg_.tfliteThreads, &tfliteAppCtx_))
     {
         logCritical("VideoService::init(): model init failed");
+        deinit_ssd_labels();
+        cap_.close();
         return false;
     }
 #endif
 
-    modelInited_ = true;
+    inited_.store(true, std::memory_order_release);
     logInfo("VideoService::init(): model loaded: {}", cfg_.modelPath);
     return true;
 }
 
 void VideoService::start(DetectResultCallback cb)
 {
-    stop_.store(false, std::memory_order_release);   // 支持stop后再次start
+    stop_.store(false, std::memory_order_release);
     thread_ = std::thread([this, cb = std::move(cb)]() { pipelineLoop(cb); });
 }
 
@@ -64,6 +79,26 @@ void VideoService::stop()
     {
         thread_.join();
     }
+}
+
+void VideoService::release()
+{
+    stop();
+
+#ifndef DISABLE_RKNN
+    if (inited_.exchange(false, std::memory_order_acq_rel))
+    {
+        release_yolo11_model(&rknnAppCtx_);
+        deinit_post_process();
+    }
+#else
+    if (inited_.exchange(false, std::memory_order_acq_rel))
+    {
+        release_ssd_model(&tfliteAppCtx_);
+        deinit_ssd_labels();
+    }
+#endif
+    cap_.close();
 }
 
 void VideoService::pipelineLoop(const DetectResultCallback& cb)
@@ -108,18 +143,6 @@ void VideoService::pipelineLoop(const DetectResultCallback& cb)
         ++frame_id;
     }
 
-    if (modelInited_)
-    {
-#ifndef DISABLE_RKNN
-        release_yolo11_model(&rknnAppCtx_);
-        deinit_post_process();
-#else
-        release_ssd_model(&tfliteAppCtx_);
-        deinit_ssd_labels();
-#endif
-        modelInited_ = false;
-    }
-    cap_.close();
     logInfo("VideoService::pipelineLoop(): pipeline stopped");
 }
 

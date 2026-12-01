@@ -33,7 +33,11 @@ void V4l2Camera::close()
             for (int32_t p = 0; p < bufs_[i].nplane; p++)
             {
                 if (bufs_[i].start[p] && bufs_[i].start[p] != MAP_FAILED)
+                {
                     munmap(bufs_[i].start[p], bufs_[i].length[p]);
+                    bufs_[i].start[p]  = nullptr;
+                    bufs_[i].length[p] = 0;
+                }
             }
         }
         ::close(fd_);

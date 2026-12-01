@@ -16,6 +16,21 @@
 
 #include <typeinfo>
 #include "support/logger/logger.h"
+#include <chrono>
+
+namespace
+{
+inline std::uint64_t nowMs()
+{
+    return static_cast<std::uint64_t>
+    (
+        std::chrono::duration_cast<std::chrono::milliseconds>
+        (
+            std::chrono::system_clock::now().time_since_epoch()
+        ).count()
+    );
+}
+} // namespace
 
 namespace mod_led
 {
@@ -27,9 +42,9 @@ LedControlListener::LedControlListener(std::string configPath)
 
 void LedControlListener::regMessageHandlers(KeyedMessageHandlers& out)
 {
-    out.emplace(DeliveryKey{MODULE_LED, LED_TURN_ON},
+    out.emplace(DeliveryKey{MODULE_LED, MESSAGE_LED_TURN_ON},
                 bindHandler(this, &LedControlListener::handleTurnOn));
-    out.emplace(DeliveryKey{MODULE_LED, LED_TURN_OFF},
+    out.emplace(DeliveryKey{MODULE_LED, MESSAGE_LED_TURN_OFF},
                 bindHandler(this, &LedControlListener::handleTurnOff));
 }
 
@@ -107,6 +122,10 @@ void LedControlListener::handleTurnOn(const std::any& data)
         sessionActive_ = false;
         logInfo("LedControlListener::handleTurnOn(): no auto-off, no active session");
     }
+
+    const std::uint64_t session = req.autoOff ? sessionSeq_ : 0;
+    (void)publishEvent(MODULE_LED, EVENT_LED_ON,
+                       LedIsOnData{nowMs(), req.autoOff, session, req.autoOffDelayMs});
 }
 
 void LedControlListener::handleOffDue(std::uint64_t seq)
@@ -131,6 +150,7 @@ void LedControlListener::handleOffDue(std::uint64_t seq)
     else
     {
         logInfo("LedControlListener::handleOffDue(): offDue OFF ok seq={}", seq);
+        (void)publishEvent(MODULE_LED, EVENT_LED_OFF, LedIsOffData{nowMs()});
     }
     
     // 该灭灯任务已消费，清空session
@@ -154,6 +174,8 @@ void LedControlListener::handleTurnOff(const std::any& /*data*/)
         return;
     }
 
+    (void)publishEvent(MODULE_LED, EVENT_LED_OFF, LedIsOffData{nowMs()});
+    
     // 熄灭后当前会话立即作废：
     // 尚未到期的灭灯任务到期时会因session不匹配而跳过，不会重复动作
     sessionActive_ = false;

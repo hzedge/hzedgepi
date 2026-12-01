@@ -116,7 +116,7 @@ protected:
         {
             return;   // 未被shared_ptr持有：无法把自身交给订阅表，直接放弃
         }
-        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, SUBSVC_SUBSCRIBE_EVENT,
+        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_SUBSCRIBE_EVENT,
                           SubsvcSubscribeEventData{event.first, event.second, self});
     }
 
@@ -131,7 +131,7 @@ protected:
         {
             return;
         }
-        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, SUBSVC_SUBSCRIBE_EVENT_MULTI,
+        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_SUBSCRIBE_EVENT_MULTI,
                           SubsvcSubscribeEventMultiData{toSubSvcSymbols(events), self});
     }
 
@@ -142,7 +142,7 @@ protected:
         {
             return;
         }
-        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, SUBSVC_UNSUBSCRIBE_EVENT,
+        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_UNSUBSCRIBE_EVENT,
                           SubsvcUnsubscribeEventData{event.first, event.second, self});
     }
 
@@ -157,7 +157,7 @@ protected:
         {
             return;
         }
-        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, SUBSVC_UNSUBSCRIBE_EVENT_MULTI,
+        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_UNSUBSCRIBE_EVENT_MULTI,
                           SubsvcUnsubscribeEventMultiData{toSubSvcSymbols(events), self});
     }
 
@@ -168,7 +168,7 @@ protected:
         {
             return;
         }
-        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, SUBSVC_CLEAR_EVENTS,
+        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_CLEAR_EVENTS,
                           SubsvcClearEventsData{self});
     }
 

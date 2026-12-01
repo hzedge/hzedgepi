@@ -30,6 +30,7 @@
 #include "tensorflow/lite/interpreter.h"
 #include "tensorflow/lite/kernels/register.h"
 #include "tensorflow/lite/model.h"
+#include "tensorflow/lite/delegates/xnnpack/xnnpack_delegate.h"
 #include "support/logger/logger.h"
 
 namespace mod_audio
@@ -59,9 +60,34 @@ public:
         }
 
         interpreter_->SetNumThreads(numThreads);
+
+        TfLiteXNNPackDelegateOptions xnnOpts = TfLiteXNNPackDelegateOptionsDefault();
+        xnnOpts.num_threads = numThreads;
+        xnnDelegate_ = TfLiteXNNPackDelegateCreate(&xnnOpts);
+        if (xnnDelegate_)
+        {
+            if (interpreter_->ModifyGraphWithDelegate(xnnDelegate_) != kTfLiteOk)
+            {
+                TfLiteXNNPackDelegateDelete(xnnDelegate_);
+                xnnDelegate_ = nullptr;
+                logWarn("TFLiteModel::load(): XNNPACK attach fail, fallback CPU");
+            }
+        }
+
+        if (!xnnDelegate_)
+        {
+            logWarn("TFLiteModel::load(): XNNPACK delegate create failed, fallback CPU");
+        }
+
         if (interpreter_->AllocateTensors() != kTfLiteOk)
         {
             logError("TFLiteModel::load(): allocate fail: {}", path);
+            interpreter_.reset();
+            if (xnnDelegate_)
+            {
+                TfLiteXNNPackDelegateDelete(xnnDelegate_);
+                xnnDelegate_ = nullptr;
+            }
             return false;
         }
         return true;
@@ -125,9 +151,20 @@ public:
         return interpreter_->Invoke() == kTfLiteOk;
     }
 
+    ~TFLiteModel()
+    {
+        interpreter_.reset();
+        if (xnnDelegate_) 
+        {
+            TfLiteXNNPackDelegateDelete(xnnDelegate_);
+            xnnDelegate_ = nullptr;
+        }
+    }
+
 private:
     std::unique_ptr<tflite::FlatBufferModel> model_;
     std::unique_ptr<tflite::Interpreter>     interpreter_;
+    TfLiteDelegate* xnnDelegate_ = nullptr;
 };
 
 // 抗混叠重采样器
@@ -344,7 +381,7 @@ struct AudioService::Impl
     // FIFO 与同步（采样线程写，推理线程读）
     std::mutex              fifoMutex;
     std::condition_variable sliceCv;
-    std::deque<std::int16_t> fifo;         // 最近 windowSamples 个 16k 样本
+    std::deque<float> fifo;                // 最近windowSamples个16k样本
     std::int32_t sliceCount    = 0;        // 当前切片已累计样本
     std::int32_t sliceSamples  = 0;        // = modelRate * sliceMs / 1000
     bool         sliceReady    = false;    // 通知推理线程
@@ -507,7 +544,7 @@ void AudioService::Impl::captureLoop()
                 std::lock_guard<std::mutex> lk(fifoMutex);
                 for (std::int16_t s : mono)
                 {
-                    fifo.push_back(s);
+                    fifo.push_back(static_cast<float>(s) / 32768.0f);
                     if (static_cast<std::int32_t>(fifo.size()) > cfg.windowSamples)
                     {
                         fifo.pop_front();
@@ -542,22 +579,22 @@ void AudioService::Impl::inferenceLoop(const WordDetectedCallback& cb)
             }
             sliceReady = false;
 
-            // 快照：把最近 1s 拷出来并归一化（锁内拷贝，推理在锁外）
+            // 快照：把最近1s拷出来并归一化（锁内拷贝，推理在锁外）
             window.clear();
             window.reserve(fifo.size());
-            for (std::int16_t s : fifo)
+            for (float s : fifo)
             {
-                window.push_back(static_cast<float>(s) / 32768.0f);
+                window.push_back(s);
             }        
         }
 
         if (static_cast<std::int32_t>(window.size()) < cfg.windowSamples)
         {
             continue;
-        } // 还没凑满 1s，等下一个切片
+        } // 还没凑满1s，等下一个切片
 
-        runInferenceTimed(); // debug only
-        //runInference();
+        // runInferenceTimed(); // debug only
+        runInference();
         updateSmooth();
         detectAndPublish(cb);
     }

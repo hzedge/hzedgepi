@@ -19,6 +19,21 @@
 #include <utility>
 
 #include "support/logger/logger.h"
+#include <chrono>
+
+namespace
+{
+inline std::uint64_t nowMs()
+{
+    return static_cast<std::uint64_t>
+    (
+        std::chrono::duration_cast<std::chrono::milliseconds>
+        (
+            std::chrono::system_clock::now().time_since_epoch()
+        ).count()
+    );
+}
+} // namespace
 
 namespace mod_audio
 {
@@ -58,6 +73,8 @@ void AudioDetector::handleStart(const std::any& /*data*/)
 
     service_.start([this](const std::string& w, float c, double t) { onWord(w, c, t); });
     logInfo("AudioDetector::handleStart(): audio pipeline started");
+    (void)publishEvent(MODULE_AUDIO, EVENT_AUDIO_PIPELINE_STARTED,
+                       AudioPipelineStartedData{nowMs()});
 }
 
 void AudioDetector::handleStop(const std::any& /*data*/)
@@ -71,6 +88,8 @@ void AudioDetector::handleStop(const std::any& /*data*/)
 
     service_.stop();
     logInfo("AudioDetector::handleStop(): audio pipeline stopped");
+    (void)publishEvent(MODULE_AUDIO, EVENT_AUDIO_PIPELINE_STOPPED,
+                       AudioPipelineStoppedData{nowMs()});
 }
 
 void AudioDetector::onWord(const std::string& word, float confidence, double /*timeSec*/)
@@ -89,7 +108,7 @@ void AudioDetector::onWord(const std::string& word, float confidence, double /*t
     }
 
     logInfo("AudioDetector::onWord(): word='{}' confidence={:.3f}", word, confidence);
-    (void)publishEvent(MODULE_AUDIO, AUDIO_WORD_DETECTED,
+    (void)publishEvent(MODULE_AUDIO, EVENT_AUDIO_WORD_DETECTED,
                        WordDetectedData{word, confidence});
 }
 

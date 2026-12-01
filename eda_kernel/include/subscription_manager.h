@@ -43,25 +43,25 @@ public:
 protected:
     void regMessageHandlers(KeyedMessageHandlers& out) override
     {  
-        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, SUBSVC_SUBSCRIBE_EVENT},
+        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_SUBSCRIBE_EVENT},
                     bindHandler(this, &SubscriptionManager::handleSubscribeEvent));
-        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, SUBSVC_SUBSCRIBE_EVENT_MULTI},
+        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_SUBSCRIBE_EVENT_MULTI},
                     bindHandler(this, &SubscriptionManager::handleSubscribeEventMulti));
-        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, SUBSVC_UNSUBSCRIBE_EVENT},
+        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_UNSUBSCRIBE_EVENT},
                     bindHandler(this, &SubscriptionManager::handleUnsubscribeEvent));
-        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, SUBSVC_UNSUBSCRIBE_EVENT_MULTI},
+        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_UNSUBSCRIBE_EVENT_MULTI},
                     bindHandler(this, &SubscriptionManager::handleUnsubscribeEventMulti));
-        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, SUBSVC_CLEAR_EVENTS},
+        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_CLEAR_EVENTS},
                     bindHandler(this, &SubscriptionManager::handleClearEvents));
-        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, SUBSVC_LISTEN_MESSAGE},
+        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_LISTEN_MESSAGE},
                     bindHandler(this, &SubscriptionManager::handleListenMessage));
-        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, SUBSVC_LISTEN_MESSAGE_MULTI},
+        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_LISTEN_MESSAGE_MULTI},
                     bindHandler(this, &SubscriptionManager::handleListenMessageMulti));
-        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, SUBSVC_UNLISTEN_MESSAGE},
+        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_UNLISTEN_MESSAGE},
                     bindHandler(this, &SubscriptionManager::handleUnlistenMessage));
-        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, SUBSVC_UNLISTEN_MESSAGE_MULTI},
+        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_UNLISTEN_MESSAGE_MULTI},
                     bindHandler(this, &SubscriptionManager::handleUnlistenMessageMulti));
-        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, SUBSVC_CLEAR_MESSAGES},
+        out.emplace(DeliveryKey{MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_CLEAR_MESSAGES},
                     bindHandler(this, &SubscriptionManager::handleClearMessages));
     }
 

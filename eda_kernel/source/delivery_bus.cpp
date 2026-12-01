@@ -128,7 +128,7 @@ DeliveryBus::ErrorCode DeliveryBus::seal()
     phase_ = Phase::SEALED;
 
     if (EventTable::ErrorCode::SUCCESS !=
-        eventTable_->queryEventId(MODULE_SYSTEM_CONTROL, SYSCTRL_SYSTEM_STARTED).first)
+        eventTable_->queryEventId(MODULE_SYSTEM_CONTROL, EVENT_SYSCTRL_SYSTEM_STARTED).first)
     {
         return ErrorCode::EVENT_NOT_FOUND;
     }
@@ -266,7 +266,7 @@ void DeliveryBus::stop() noexcept
 
 void DeliveryBus::publishSystemStarted()
 {
-    const auto [code, eventId] = eventTable_->queryEventId(MODULE_SYSTEM_CONTROL, SYSCTRL_SYSTEM_STARTED);
+    const auto [code, eventId] = eventTable_->queryEventId(MODULE_SYSTEM_CONTROL, EVENT_SYSCTRL_SYSTEM_STARTED);
     if (EventTable::ErrorCode::SUCCESS != code) { return; }
 
     deliveryQueue_->publish(Event::makeEvent(eventId, NullData{}));

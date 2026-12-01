@@ -38,11 +38,11 @@ public:
 protected:
     void regMessageHandlers(KeyedMessageHandlers& out) override
     {
-        out.emplace(DeliveryKey{MODULE_WORK_SERVICE, WORK_SVC_SUBMIT_WORKABLE},
+        out.emplace(DeliveryKey{MODULE_WORK_SERVICE, MESSAGE_WORKSVC_SUBMIT_WORKABLE},
                     bindHandler(this, &WorkExecutor::handleSubmitWorkable));
-        out.emplace(DeliveryKey{MODULE_WORK_SERVICE, WORK_SVC_EXECUTE_WORKABLE},
+        out.emplace(DeliveryKey{MODULE_WORK_SERVICE, MESSAGE_WORKSVC_EXECUTE_WORKABLE},
                     bindHandler(this, &WorkExecutor::handleExecuteWorkable));
-        out.emplace(DeliveryKey{MODULE_WORK_SERVICE, WORK_SVC_CANCEL_WORKABLE},
+        out.emplace(DeliveryKey{MODULE_WORK_SERVICE, MESSAGE_WORKSVC_CANCEL_WORKABLE},
                     bindHandler(this, &WorkExecutor::handleCancelWorkable));
     }
     void initDynListen(MessageCollection&) override {}

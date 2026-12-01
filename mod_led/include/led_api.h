@@ -22,7 +22,7 @@
 // 开灯消息：
 //   autoOff = true  -> autoOffDelayMs有效,亮灯后定时熄灭，单位毫秒；
 //   autoOff = false -> 常亮，autoOffDelayMs无效。
-#define LED_TURN_ON  "LED_TURN_ON"
+#define MESSAGE_LED_TURN_ON  "MESSAGE_LED_TURN_ON"
 struct LedTurnOnData
 {
     bool          autoOff        = false;
@@ -30,7 +30,24 @@ struct LedTurnOnData
 };
 
 // 立即关灯消息：无载荷，收到即无条件熄灭
-#define LED_TURN_OFF "LED_TURN_OFF"
-// LED_TURN_OFF use NullData defined in deliverable.h
+#define MESSAGE_LED_TURN_OFF "MESSAGE_LED_TURN_OFF"
+// MESSAGE_LED_TURN_OFF use NullData defined in deliverable.h
+
+#define EVENT_LED_ON  "EVENT_LED_ON"
+struct LedIsOnData
+{
+    // timestamp since epoch in milliseconds
+    std::uint64_t timestamp      = 0;
+    bool          autoOff        = false;
+    std::uint64_t session        = 0;
+    std::uint32_t autoOffDelayMs = 0;
+};
+
+#define EVENT_LED_OFF "EVENT_LED_OFF"
+struct LedIsOffData
+{
+    // timestamp since epoch in milliseconds
+    std::uint64_t timestamp      = 0;
+};
 
 #endif // MOD_LED_LED_API_H

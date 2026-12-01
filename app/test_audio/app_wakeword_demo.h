@@ -78,8 +78,13 @@ private:
     {
         return SystemSeeds::DeliverySymbols
         {
-            { MODULE_VIDEO, { VIDEO_PERSON_DETECTED } },
-            { MODULE_AUDIO, { AUDIO_WORD_DETECTED } },
+            { MODULE_LED,   { EVENT_LED_ON, EVENT_LED_OFF } },
+            { MODULE_VIDEO, { EVENT_VIDEO_PERSON_DETECTED,
+                            EVENT_VIDEO_PIPELINE_STARTED,
+                            EVENT_VIDEO_PIPELINE_STOPPED } },
+            { MODULE_AUDIO, { EVENT_AUDIO_WORD_DETECTED,
+                            EVENT_AUDIO_PIPELINE_STARTED,
+                            EVENT_AUDIO_PIPELINE_STOPPED } },
         };
     }
 
@@ -87,9 +92,9 @@ private:
     {
         return SystemSeeds::DeliverySymbols
         {
-            { MODULE_LED,   { LED_TURN_ON, LED_TURN_OFF } },
-            { MODULE_VIDEO, { VIDEO_PIPELINE_START, VIDEO_PIPELINE_STOP } },
-            { MODULE_AUDIO, { AUDIO_PIPELINE_START, AUDIO_PIPELINE_STOP } },
+            { MODULE_LED,   { MESSAGE_LED_TURN_ON, MESSAGE_LED_TURN_OFF } },
+            { MODULE_VIDEO, { MESSAGE_VIDEO_PIPELINE_START, MESSAGE_VIDEO_PIPELINE_STOP } },
+            { MODULE_AUDIO, { MESSAGE_AUDIO_PIPELINE_START, MESSAGE_AUDIO_PIPELINE_STOP } },
         };
     }
 
@@ -98,19 +103,19 @@ private:
     {
         subscribersReg = SystemSeeds::KeyedSubscribers
         {
-            { { MODULE_SYSTEM_CONTROL, SYSCTRL_SYSTEM_STARTED }, { pipelineController_ } },
-            { { MODULE_VIDEO, VIDEO_PERSON_DETECTED },           { pipelineController_ } },
-            { { MODULE_AUDIO, AUDIO_WORD_DETECTED },             { pipelineController_ } },
+            { { MODULE_SYSTEM_CONTROL, EVENT_SYSCTRL_SYSTEM_STARTED }, { pipelineController_ } },
+            { { MODULE_VIDEO, EVENT_VIDEO_PERSON_DETECTED },           { pipelineController_ } },
+            { { MODULE_AUDIO, EVENT_AUDIO_WORD_DETECTED },             { pipelineController_ } },
         };
 
         listenersReg = SystemSeeds::KeyedListeners
         {
-            { { MODULE_LED,   LED_TURN_ON },          ledListener_ },
-            { { MODULE_LED,   LED_TURN_OFF },         ledListener_ },
-            { { MODULE_VIDEO, VIDEO_PIPELINE_START }, videoDetector_ },
-            { { MODULE_VIDEO, VIDEO_PIPELINE_STOP },  videoDetector_ },
-            { { MODULE_AUDIO, AUDIO_PIPELINE_START }, audioDetector_ },
-            { { MODULE_AUDIO, AUDIO_PIPELINE_STOP },  audioDetector_ },
+            { { MODULE_LED,   MESSAGE_LED_TURN_ON },          ledListener_ },
+            { { MODULE_LED,   MESSAGE_LED_TURN_OFF },         ledListener_ },
+            { { MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_START }, videoDetector_ },
+            { { MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_STOP },  videoDetector_ },
+            { { MODULE_AUDIO, MESSAGE_AUDIO_PIPELINE_START }, audioDetector_ },
+            { { MODULE_AUDIO, MESSAGE_AUDIO_PIPELINE_STOP },  audioDetector_ },
         };
     }
 

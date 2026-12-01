@@ -57,7 +57,7 @@ toSubSvcSymbols(const std::vector<std::pair<std::string, std::string>>& symbols)
 
 
 // messages：每种动作一条独立消息
-#define SUBSVC_SUBSCRIBE_EVENT          "SUBSVC_SUBSCRIBE_EVENT"
+#define MESSAGE_SUBSVC_SUBSCRIBE_EVENT          "MESSAGE_SUBSVC_SUBSCRIBE_EVENT"
 struct SubsvcSubscribeEventData
 {
     std::string                     moduleName;
@@ -65,14 +65,14 @@ struct SubsvcSubscribeEventData
     std::shared_ptr<SubscriberBase> subscriber;
 };
 
-#define SUBSVC_SUBSCRIBE_EVENT_MULTI    "SUBSVC_SUBSCRIBE_EVENT_MULTI"
+#define MESSAGE_SUBSVC_SUBSCRIBE_EVENT_MULTI    "MESSAGE_SUBSVC_SUBSCRIBE_EVENT_MULTI"
 struct SubsvcSubscribeEventMultiData
 {
     std::vector<SubSvcSymbol>       events;
     std::shared_ptr<SubscriberBase> subscriber;
 };
 
-#define SUBSVC_UNSUBSCRIBE_EVENT        "SUBSVC_UNSUBSCRIBE_EVENT"
+#define MESSAGE_SUBSVC_UNSUBSCRIBE_EVENT        "MESSAGE_SUBSVC_UNSUBSCRIBE_EVENT"
 struct SubsvcUnsubscribeEventData
 {
     std::string                     moduleName;
@@ -80,20 +80,20 @@ struct SubsvcUnsubscribeEventData
     std::shared_ptr<SubscriberBase> subscriber;
 };
 
-#define SUBSVC_UNSUBSCRIBE_EVENT_MULTI  "SUBSVC_UNSUBSCRIBE_EVENT_MULTI"
+#define MESSAGE_SUBSVC_UNSUBSCRIBE_EVENT_MULTI  "MESSAGE_SUBSVC_UNSUBSCRIBE_EVENT_MULTI"
 struct SubsvcUnsubscribeEventMultiData
 {
     std::vector<SubSvcSymbol>       events;
     std::shared_ptr<SubscriberBase> subscriber;
 };
 
-#define SUBSVC_CLEAR_EVENTS             "SUBSVC_CLEAR_EVENTS"
+#define MESSAGE_SUBSVC_CLEAR_EVENTS             "MESSAGE_SUBSVC_CLEAR_EVENTS"
 struct SubsvcClearEventsData
 {
     std::shared_ptr<SubscriberBase> subscriber;
 };
 
-#define SUBSVC_LISTEN_MESSAGE           "SUBSVC_LISTEN_MESSAGE"
+#define MESSAGE_SUBSVC_LISTEN_MESSAGE           "MESSAGE_SUBSVC_LISTEN_MESSAGE"
 struct SubsvcListenMessageData
 {
     std::string                   moduleName;
@@ -101,14 +101,14 @@ struct SubsvcListenMessageData
     std::shared_ptr<ListenerBase> listener;
 };
 
-#define SUBSVC_LISTEN_MESSAGE_MULTI     "SUBSVC_LISTEN_MESSAGE_MULTI"
+#define MESSAGE_SUBSVC_LISTEN_MESSAGE_MULTI     "MESSAGE_SUBSVC_LISTEN_MESSAGE_MULTI"
 struct SubsvcListenMessageMultiData
 {
     std::vector<SubSvcSymbol>     messages;
     std::shared_ptr<ListenerBase> listener;
 };
 
-#define SUBSVC_UNLISTEN_MESSAGE         "SUBSVC_UNLISTEN_MESSAGE"
+#define MESSAGE_SUBSVC_UNLISTEN_MESSAGE         "MESSAGE_SUBSVC_UNLISTEN_MESSAGE"
 struct SubsvcUnlistenMessageData
 {
     std::string                   moduleName;
@@ -116,14 +116,14 @@ struct SubsvcUnlistenMessageData
     std::shared_ptr<ListenerBase> listener;
 };
 
-#define SUBSVC_UNLISTEN_MESSAGE_MULTI   "SUBSVC_UNLISTEN_MESSAGE_MULTI"
+#define MESSAGE_SUBSVC_UNLISTEN_MESSAGE_MULTI   "MESSAGE_SUBSVC_UNLISTEN_MESSAGE_MULTI"
 struct SubsvcUnlistenMessageMultiData
 {
     std::vector<SubSvcSymbol>     messages;
     std::shared_ptr<ListenerBase> listener;
 };
 
-#define SUBSVC_CLEAR_MESSAGES           "SUBSVC_CLEAR_MESSAGES"
+#define MESSAGE_SUBSVC_CLEAR_MESSAGES           "MESSAGE_SUBSVC_CLEAR_MESSAGES"
 struct SubsvcClearMessagesData
 {
     std::shared_ptr<ListenerBase> listener;

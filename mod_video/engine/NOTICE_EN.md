@@ -13,7 +13,7 @@ Original copyright/license info:
 - postprocess.cc:
   1. removed `#define LABEL_NALE_TXT_PATH "./model/coco_80_labels_list.txt"` at top;
   2. added `const char* label_path` param to `init_post_process()`, label path is passed in from outside;
-  3. added return-value check of `readLines()` in `loadLabelName()` (returns -1 on failure).
+  3. added resource releasing and return-value check of `readLines()` in `loadLabelName()` (returns -1 on failure).
   4. removed the RV1106_1103 / RKNPU1 platform branches (process_i8_rv1106,
      process_u8 and their helpers qnt_f32_to_affine_u8 / deqnt_affine_u8_to_f32),
      removed unused sigmoid/unsigmoid;

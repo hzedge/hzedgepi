@@ -364,7 +364,7 @@ void WorkExecutor::timerLoop()
         // 投递唤醒消息
         for (const WorkHandle workHandle : due)
         {
-            (void)sendMessage(MODULE_WORK_SERVICE, WORK_SVC_EXECUTE_WORKABLE,
+            (void)sendMessage(MODULE_WORK_SERVICE, MESSAGE_WORKSVC_EXECUTE_WORKABLE,
                               WorkExecuteData{workHandle});
         }
 

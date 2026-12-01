@@ -97,6 +97,7 @@ bool loadAudioConfig(const std::string& configPath, AudioAppConfig& out)
             out.windowSamples = m["window_samples"].GetInt();
         if (m.HasMember("num_threads") && m["num_threads"].IsInt())
             out.numThreads = m["num_threads"].GetInt();
+        if (out.numThreads < 1)   out.numThreads = 1;
         if (m.HasMember("model_path") && m["model_path"].IsString())
             out.modelPath = m["model_path"].GetString();
 

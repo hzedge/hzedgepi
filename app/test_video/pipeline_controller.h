@@ -39,9 +39,9 @@ public:
 protected:
     void regEventHandlers(KeyedEventHandlers& out) override
     {
-        out.emplace(DeliveryKey{MODULE_SYSTEM_CONTROL, SYSCTRL_SYSTEM_STARTED},
+        out.emplace(DeliveryKey{MODULE_SYSTEM_CONTROL, EVENT_SYSCTRL_SYSTEM_STARTED},
                     bindHandler(this, &PipelineController::onSystemStarted));
-        out.emplace(DeliveryKey{MODULE_VIDEO, VIDEO_PERSON_DETECTED},
+        out.emplace(DeliveryKey{MODULE_VIDEO, EVENT_VIDEO_PERSON_DETECTED},
                     bindHandler(this, &PipelineController::onPersonDetected));
     }
 
@@ -51,7 +51,7 @@ private:
     void onSystemStarted(const std::any& /*data*/)
     {
         logInfo("PipelineController::onSystemStarted(): send VIDEO_PIPELINE_START");
-        (void)sendMessage(MODULE_VIDEO, VIDEO_PIPELINE_START, NullData{});
+        (void)sendMessage(MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_START, NullData{});
     }
 
     void onPersonDetected(const std::any& data)
@@ -62,7 +62,7 @@ private:
             logInfo("PipelineController::onPersonDetected(): person detected (count={}), light LED 1s",
                          p.count);
         }
-        (void)sendMessage(MODULE_LED, LED_TURN_ON, LedTurnOnData{true, 1000});
+        (void)sendMessage(MODULE_LED, MESSAGE_LED_TURN_ON, LedTurnOnData{true, 1000});
     }
 };
 

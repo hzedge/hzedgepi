@@ -1,5 +1,20 @@
 #include "video_detector.h"
 #include "support/logger/logger.h"
+#include <chrono>
+
+namespace
+{
+inline std::uint64_t nowMs()
+{
+    return static_cast<std::uint64_t>
+    (
+        std::chrono::duration_cast<std::chrono::milliseconds>
+        (
+            std::chrono::system_clock::now().time_since_epoch()
+        ).count()
+    );
+}
+} // namespace
 
 namespace mod_video
 {
@@ -11,14 +26,14 @@ VideoDetector::VideoDetector(std::string configPath)
 
 VideoDetector::~VideoDetector()
 {
-    service_.stop();
+    service_.release();
 }
 
 void VideoDetector::regMessageHandlers(KeyedMessageHandlers& out)
 {
-    out.emplace(DeliveryKey{MODULE_VIDEO, VIDEO_PIPELINE_START},
+    out.emplace(DeliveryKey{MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_START},
                 bindHandler(this, &VideoDetector::handleStart));
-    out.emplace(DeliveryKey{MODULE_VIDEO, VIDEO_PIPELINE_STOP},
+    out.emplace(DeliveryKey{MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_STOP},
                 bindHandler(this, &VideoDetector::handleStop));
 }
 
@@ -52,6 +67,8 @@ void VideoDetector::handleStart(const std::any& /*data*/)
 
     service_.start([this](const object_detect_result_list& r) { onFrame(r); });
     logInfo("VideoDetector::handleStart(): video pipeline started");
+    (void)publishEvent(MODULE_VIDEO, EVENT_VIDEO_PIPELINE_STARTED,
+                       VideoPipelineStartedData{nowMs()});
 }
 
 void VideoDetector::handleStop(const std::any& /*data*/)
@@ -65,6 +82,8 @@ void VideoDetector::handleStop(const std::any& /*data*/)
 
     service_.stop();
     logInfo("VideoDetector::handleStop(): video pipeline stopped");
+    (void)publishEvent(MODULE_VIDEO, EVENT_VIDEO_PIPELINE_STOPPED,
+                       VideoPipelineStoppedData{nowMs()});
 }
 
 void VideoDetector::onFrame(const object_detect_result_list& results)
@@ -88,7 +107,7 @@ void VideoDetector::onFrame(const object_detect_result_list& results)
     {
         logInfo("VideoDetector::onFrame(): person detected, count={}, maxConf={:.2f}",
                      personCount, maxConf);
-        (void)publishEvent(MODULE_VIDEO, VIDEO_PERSON_DETECTED,
+        (void)publishEvent(MODULE_VIDEO, EVENT_VIDEO_PERSON_DETECTED,
                            PersonDetectedData{personCount, maxConf});
     }
 }

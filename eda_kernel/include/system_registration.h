@@ -44,7 +44,7 @@ private:
 
 public:
     // 1) 系统必要事件/消息：由DeliveryBus构造函数调用（built-in符号先占位，用户符号排其后）。
-    //    regBuiltInEvents()必须包含(MODULE_SYSTEM_CONTROL, SYSCTRL_SYSTEM_STARTED)。
+    //    regBuiltInEvents()必须包含(MODULE_SYSTEM_CONTROL, EVENT_SYSCTRL_SYSTEM_STARTED)。
     //    regBuiltInMessages()必须包含MODULE_SUBSCRIPTION_SERVICE和MODULE_WORK_SERVICE的消息。
     static SystemSymbols regBuiltInEvents();
     static SystemSymbols regBuiltInMessages();

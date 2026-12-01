@@ -20,20 +20,20 @@
 
 #define MODULE_WORK_SERVICE       "MODULE_WORK_SERVICE"
 
-#define WORK_SVC_SUBMIT_WORKABLE  "WORK_SVC_SUBMIT_WORKABLE"
+#define MESSAGE_WORKSVC_SUBMIT_WORKABLE  "MESSAGE_WORKSVC_SUBMIT_WORKABLE"
 struct WorkSubmitData
 {
     std::shared_ptr<Workable> workable = {};    // work or workflow
 };
 
-#define WORK_SVC_EXECUTE_WORKABLE "WORK_SVC_EXECUTE_WORKABLE"
+#define MESSAGE_WORKSVC_EXECUTE_WORKABLE "MESSAGE_WORKSVC_EXECUTE_WORKABLE"
 struct WorkExecuteData
 {
     WorkHandle workHandle = kNullWorkHandle;
 };
 
 // 仅特殊情况使用
-#define WORK_SVC_CANCEL_WORKABLE  "WORK_SVC_CANCEL_WORKABLE"
+#define MESSAGE_WORKSVC_CANCEL_WORKABLE  "MESSAGE_WORKSVC_CANCEL_WORKABLE"
 struct WorkCancelData
 {
     WorkHandle workHandle = kNullWorkHandle;

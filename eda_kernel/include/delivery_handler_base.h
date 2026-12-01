@@ -207,7 +207,7 @@ protected:
             );
         }
 
-        return sendMessage(MODULE_WORK_SERVICE, WORK_SVC_SUBMIT_WORKABLE,
+        return sendMessage(MODULE_WORK_SERVICE, MESSAGE_WORKSVC_SUBMIT_WORKABLE,
                            WorkSubmitData{ std::move(workable) });
     }
 

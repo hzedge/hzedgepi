@@ -41,11 +41,11 @@ public:
 protected:
     void regEventHandlers(KeyedEventHandlers& out) override
     {
-        out.emplace(DeliveryKey{MODULE_SYSTEM_CONTROL, SYSCTRL_SYSTEM_STARTED},
+        out.emplace(DeliveryKey{MODULE_SYSTEM_CONTROL, EVENT_SYSCTRL_SYSTEM_STARTED},
                     bindHandler(this, &WakewordPipelineController::onSystemStarted));
-        out.emplace(DeliveryKey{MODULE_AUDIO, AUDIO_WORD_DETECTED},
+        out.emplace(DeliveryKey{MODULE_AUDIO, EVENT_AUDIO_WORD_DETECTED},
                     bindHandler(this, &WakewordPipelineController::onWordDetected));
-        out.emplace(DeliveryKey{MODULE_VIDEO, VIDEO_PERSON_DETECTED},
+        out.emplace(DeliveryKey{MODULE_VIDEO, EVENT_VIDEO_PERSON_DETECTED},
                     bindHandler(this, &WakewordPipelineController::onPersonDetected));
     }
 
@@ -55,7 +55,7 @@ private:
     void onSystemStarted(const std::any& /*data*/)
     {
         logInfo("WakewordPipelineController::onSystemStarted(): send AUDIO_PIPELINE_START");
-        (void)sendMessage(MODULE_AUDIO, AUDIO_PIPELINE_START, NullData{});
+        (void)sendMessage(MODULE_AUDIO, MESSAGE_AUDIO_PIPELINE_START, NullData{});
     }
 
     void onWordDetected(const std::any& data)
@@ -69,10 +69,10 @@ private:
         logInfo("WakewordPipelineController::onWordDetected(): word='{}' confidence={:.3f}",
                      d.word, d.confidence);
 
-        if (d.word == "go")      (void)sendMessage(MODULE_VIDEO, VIDEO_PIPELINE_START, NullData{});
-        else if (d.word == "stop") (void)sendMessage(MODULE_VIDEO, VIDEO_PIPELINE_STOP,  NullData{});
-        else if (d.word == "yes")  (void)sendMessage(MODULE_LED,   LED_TURN_ON,  LedTurnOnData{false, 0});
-        else if (d.word == "no")   (void)sendMessage(MODULE_LED,   LED_TURN_OFF, NullData{});
+        if (d.word == "go")      (void)sendMessage(MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_START, NullData{});
+        else if (d.word == "stop") (void)sendMessage(MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_STOP,  NullData{});
+        else if (d.word == "yes")  (void)sendMessage(MODULE_LED,   MESSAGE_LED_TURN_ON,  LedTurnOnData{false, 0});
+        else if (d.word == "no")   (void)sendMessage(MODULE_LED,   MESSAGE_LED_TURN_OFF, NullData{});
     }
 
     void onPersonDetected(const std::any& data)
@@ -83,7 +83,7 @@ private:
             logInfo("WakewordPipelineController::onPersonDetected(): person detected (count={}), light LED 200ms",
                          p.count);
         }
-        (void)sendMessage(MODULE_LED, LED_TURN_ON, LedTurnOnData{true, 200});
+        (void)sendMessage(MODULE_LED, MESSAGE_LED_TURN_ON, LedTurnOnData{true, 200});
     }
 };
 

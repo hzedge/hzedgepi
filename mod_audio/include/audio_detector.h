@@ -38,9 +38,9 @@ public:
 protected:
     void regMessageHandlers(KeyedMessageHandlers& out) override
     {
-        out.emplace(DeliveryKey{MODULE_AUDIO, AUDIO_PIPELINE_START},
+        out.emplace(DeliveryKey{MODULE_AUDIO, MESSAGE_AUDIO_PIPELINE_START},
                     bindHandler(this, &AudioDetector::handleStart));
-        out.emplace(DeliveryKey{MODULE_AUDIO, AUDIO_PIPELINE_STOP},
+        out.emplace(DeliveryKey{MODULE_AUDIO, MESSAGE_AUDIO_PIPELINE_STOP},
                     bindHandler(this, &AudioDetector::handleStop));
     }
 

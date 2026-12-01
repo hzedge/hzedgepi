@@ -21,7 +21,7 @@
 
 #include "subscription_manager.h"      // SubscriptionManager
 #include "subscription_service.h"      // MODULE_SUBSCRIPTION_SERVICE + SUBSVC_*
-#include "system_control_service.h"    // MODULE_SYSTEM_CONTROL + SYSCTRL_SYSTEM_STARTED
+#include "system_control_service.h"    // MODULE_SYSTEM_CONTROL + EVENT_SYSCTRL_SYSTEM_STARTED
 #include "work_service.h"
 #include "work_executor.h"
 
@@ -30,7 +30,7 @@ SystemSymbols SystemRegistration::regBuiltInEvents()
 {
     return SystemSymbols
     {
-        { MODULE_SYSTEM_CONTROL, { SYSCTRL_SYSTEM_STARTED } },
+        { MODULE_SYSTEM_CONTROL, { EVENT_SYSCTRL_SYSTEM_STARTED } },
     };
 }
 
@@ -41,23 +41,23 @@ SystemSymbols SystemRegistration::regBuiltInMessages()
     {
         { MODULE_SUBSCRIPTION_SERVICE,
           {
-              SUBSVC_SUBSCRIBE_EVENT,
-              SUBSVC_SUBSCRIBE_EVENT_MULTI,
-              SUBSVC_UNSUBSCRIBE_EVENT,
-              SUBSVC_UNSUBSCRIBE_EVENT_MULTI,
-              SUBSVC_CLEAR_EVENTS,
-              SUBSVC_LISTEN_MESSAGE,
-              SUBSVC_LISTEN_MESSAGE_MULTI,
-              SUBSVC_UNLISTEN_MESSAGE,
-              SUBSVC_UNLISTEN_MESSAGE_MULTI,
-              SUBSVC_CLEAR_MESSAGES,
+              MESSAGE_SUBSVC_SUBSCRIBE_EVENT,
+              MESSAGE_SUBSVC_SUBSCRIBE_EVENT_MULTI,
+              MESSAGE_SUBSVC_UNSUBSCRIBE_EVENT,
+              MESSAGE_SUBSVC_UNSUBSCRIBE_EVENT_MULTI,
+              MESSAGE_SUBSVC_CLEAR_EVENTS,
+              MESSAGE_SUBSVC_LISTEN_MESSAGE,
+              MESSAGE_SUBSVC_LISTEN_MESSAGE_MULTI,
+              MESSAGE_SUBSVC_UNLISTEN_MESSAGE,
+              MESSAGE_SUBSVC_UNLISTEN_MESSAGE_MULTI,
+              MESSAGE_SUBSVC_CLEAR_MESSAGES,
           } },
 
         { MODULE_WORK_SERVICE,
           {
-              WORK_SVC_SUBMIT_WORKABLE,
-              WORK_SVC_EXECUTE_WORKABLE,
-              WORK_SVC_CANCEL_WORKABLE
+              MESSAGE_WORKSVC_SUBMIT_WORKABLE,
+              MESSAGE_WORKSVC_EXECUTE_WORKABLE,
+              MESSAGE_WORKSVC_CANCEL_WORKABLE
           } },
     };
 }
@@ -80,19 +80,19 @@ EssentialListeners SystemRegistration::regBuiltInListeners(HandlerRegistry& regi
 
     return EssentialListeners
     {
-        { { MODULE_SUBSCRIPTION_SERVICE, SUBSVC_SUBSCRIBE_EVENT        }, manager },
-        { { MODULE_SUBSCRIPTION_SERVICE, SUBSVC_SUBSCRIBE_EVENT_MULTI  }, manager },
-        { { MODULE_SUBSCRIPTION_SERVICE, SUBSVC_UNSUBSCRIBE_EVENT      }, manager },
-        { { MODULE_SUBSCRIPTION_SERVICE, SUBSVC_UNSUBSCRIBE_EVENT_MULTI}, manager },
-        { { MODULE_SUBSCRIPTION_SERVICE, SUBSVC_CLEAR_EVENTS           }, manager },
-        { { MODULE_SUBSCRIPTION_SERVICE, SUBSVC_LISTEN_MESSAGE         }, manager },
-        { { MODULE_SUBSCRIPTION_SERVICE, SUBSVC_LISTEN_MESSAGE_MULTI   }, manager },
-        { { MODULE_SUBSCRIPTION_SERVICE, SUBSVC_UNLISTEN_MESSAGE       }, manager },
-        { { MODULE_SUBSCRIPTION_SERVICE, SUBSVC_UNLISTEN_MESSAGE_MULTI }, manager },
-        { { MODULE_SUBSCRIPTION_SERVICE, SUBSVC_CLEAR_MESSAGES         }, manager },
+        { { MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_SUBSCRIBE_EVENT        }, manager },
+        { { MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_SUBSCRIBE_EVENT_MULTI  }, manager },
+        { { MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_UNSUBSCRIBE_EVENT      }, manager },
+        { { MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_UNSUBSCRIBE_EVENT_MULTI}, manager },
+        { { MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_CLEAR_EVENTS           }, manager },
+        { { MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_LISTEN_MESSAGE         }, manager },
+        { { MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_LISTEN_MESSAGE_MULTI   }, manager },
+        { { MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_UNLISTEN_MESSAGE       }, manager },
+        { { MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_UNLISTEN_MESSAGE_MULTI }, manager },
+        { { MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_CLEAR_MESSAGES         }, manager },
 
-        { { MODULE_WORK_SERVICE, WORK_SVC_SUBMIT_WORKABLE  }, workExecutor },
-        { { MODULE_WORK_SERVICE, WORK_SVC_EXECUTE_WORKABLE }, workExecutor },
-        { { MODULE_WORK_SERVICE, WORK_SVC_CANCEL_WORKABLE  }, workExecutor },
+        { { MODULE_WORK_SERVICE, MESSAGE_WORKSVC_SUBMIT_WORKABLE  }, workExecutor },
+        { { MODULE_WORK_SERVICE, MESSAGE_WORKSVC_EXECUTE_WORKABLE }, workExecutor },
+        { { MODULE_WORK_SERVICE, MESSAGE_WORKSVC_CANCEL_WORKABLE  }, workExecutor },
     };
 }

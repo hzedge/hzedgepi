@@ -15,19 +15,30 @@
 #ifndef MOD_AUDIO_AUDIO_API_H
 #define MOD_AUDIO_AUDIO_API_H
 
+#include <cstdint>
 #include <string>
 
-#define MODULE_AUDIO         "MODULE_AUDIO"
+#define MODULE_AUDIO "MODULE_AUDIO"
 
-// message: AUDIO_PIPELINE_START / AUDIO_PIPELINE_STOP
-#define AUDIO_PIPELINE_START "AUDIO_PIPELINE_START"
-// AUDIO_PIPELINE_START use NullData defined in deliverable.h
+#define MESSAGE_AUDIO_PIPELINE_START "MESSAGE_AUDIO_PIPELINE_START"
+// use NullData defined in deliverable.h
 
-#define AUDIO_PIPELINE_STOP  "AUDIO_PIPELINE_STOP"
-// AUDIO_PIPELINE_STOP use NullData defined in deliverable.h
+#define MESSAGE_AUDIO_PIPELINE_STOP  "MESSAGE_AUDIO_PIPELINE_STOP"
+// use NullData defined in deliverable.h
 
-// event: AUDIO_WORD_DETECTED
-#define AUDIO_WORD_DETECTED  "AUDIO_WORD_DETECTED"
+#define EVENT_AUDIO_PIPELINE_STARTED "EVENT_AUDIO_PIPELINE_STARTED"
+struct AudioPipelineStartedData
+{
+    std::uint64_t timestamp = 0;
+};
+
+#define EVENT_AUDIO_PIPELINE_STOPPED "EVENT_AUDIO_PIPELINE_STOPPED"
+struct AudioPipelineStoppedData
+{
+    std::uint64_t timestamp = 0;
+};
+
+#define EVENT_AUDIO_WORD_DETECTED "EVENT_AUDIO_WORD_DETECTED"
 struct WordDetectedData
 {
     std::string word;

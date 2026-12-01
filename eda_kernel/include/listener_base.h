@@ -103,7 +103,7 @@ protected:
     {
         const std::shared_ptr<ListenerBase> self = sharedListener();
         if (!self) { return; }
-        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, SUBSVC_LISTEN_MESSAGE,
+        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_LISTEN_MESSAGE,
                           SubsvcListenMessageData{message.first, message.second, self});
     }
 
@@ -118,7 +118,7 @@ protected:
         {
             return;
         }
-        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, SUBSVC_LISTEN_MESSAGE_MULTI,
+        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_LISTEN_MESSAGE_MULTI,
                           SubsvcListenMessageMultiData{toSubSvcSymbols(messages), self});
     }
 
@@ -129,7 +129,7 @@ protected:
         {
             return;
         }
-        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, SUBSVC_UNLISTEN_MESSAGE,
+        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_UNLISTEN_MESSAGE,
                           SubsvcUnlistenMessageData{message.first, message.second, self});
     }
 
@@ -144,7 +144,7 @@ protected:
         {
             return;
         }
-        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, SUBSVC_UNLISTEN_MESSAGE_MULTI,
+        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_UNLISTEN_MESSAGE_MULTI,
                           SubsvcUnlistenMessageMultiData{toSubSvcSymbols(messages), self});
     }
 
@@ -155,7 +155,7 @@ protected:
         {
             return;
         }
-        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, SUBSVC_CLEAR_MESSAGES,
+        (void)sendMessage(MODULE_SUBSCRIPTION_SERVICE, MESSAGE_SUBSVC_CLEAR_MESSAGES,
                           SubsvcClearMessagesData{self});
     }
 

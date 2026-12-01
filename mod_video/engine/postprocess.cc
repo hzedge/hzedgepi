@@ -92,6 +92,11 @@ static int32_t readLines(const char *fileName, char *lines[], int32_t max_line)
 
 static int32_t loadLabelName(const char *locationFilename, char *label[])
 {
+    for (int32_t i = 0; i < OBJ_CLASS_NUM; i++)
+    {
+        free(label[i]);
+        label[i] = nullptr;
+    }
     printf("load label %s\n", locationFilename);
     if (readLines(locationFilename, label, OBJ_CLASS_NUM) < 0)
     {

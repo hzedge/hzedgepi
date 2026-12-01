@@ -177,6 +177,12 @@ int32_t inference_ssd_model(tflite_app_context_t* ctx, image_buffer_t* img,
 // 标签, labelmapping.txt，90行，保留空行
 int32_t init_ssd_labels(const char* label_path)
 {
+    for (int32_t i = 0; i < SSD_NUM_CLASSES; i++)
+    {
+        free(ssd_labels[i]);
+        ssd_labels[i] = nullptr;
+    }
+    
     int32_t n = 0;
     char** lines = read_lines_from_file(label_path, &n);
     if (!lines || n < SSD_NUM_CLASSES)

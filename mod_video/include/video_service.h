@@ -26,11 +26,17 @@ class VideoService
 {
 public:
     VideoService();
-    ~VideoService(); // stop + join
+    ~VideoService(); // release
 
     bool init(const VideoAppConfig& cfg);
     void start(DetectResultCallback cb);
     void stop();
+    void release();
+
+    bool isInited() const
+    {
+        return inited_.load(std::memory_order_acquire);
+    }
 
 private:
     void pipelineLoop(const DetectResultCallback& cb);
@@ -42,10 +48,10 @@ private:
 #else
     tflite_app_context_t tfliteAppCtx_{};
 #endif
-    bool modelInited_ = false;
 
     std::thread thread_;
     std::atomic<bool> stop_{false};
+    std::atomic<bool> inited_{false};
 };
 
 } // namespace mod_video

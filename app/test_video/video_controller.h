@@ -12,58 +12,65 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef PIPELINE_CONTROLLER_H
-#define PIPELINE_CONTROLLER_H
+#ifndef VIDEO_CONTROLLER_H
+#define VIDEO_CONTROLLER_H
 
 #include <any>
 #include <typeinfo>
+#include <chrono>
 
-#include "led_api.h"
 #include "subscriber_base.h"
 #include "support/logger/logger.h"
 #include "system_control_service.h"
 #include "video_api.h"
+#include "app_video_config.h"
 
-// 管线控制层（视频+LED）：
-//   系统启动发布VIDEO_PIPELINE_START；
-//   检测到人像开灯1秒。
-class PipelineController final : public SubscriberBase
+class VideoController final : public SubscriberBase
 {
 public:
-    PipelineController() = default;
-    ~PipelineController() override = default;
-
-    PipelineController(const PipelineController&) = delete;
-    PipelineController& operator=(const PipelineController&) = delete;
+    explicit VideoController(AppVideoConfig cfg) : cfg_(cfg) {}
 
 protected:
     void regEventHandlers(KeyedEventHandlers& out) override
     {
         out.emplace(DeliveryKey{MODULE_SYSTEM_CONTROL, EVENT_SYSCTRL_SYSTEM_STARTED},
-                    bindHandler(this, &PipelineController::onSystemStarted));
+                    bindHandler(this, &VideoController::onSystemStarted));
         out.emplace(DeliveryKey{MODULE_VIDEO, EVENT_VIDEO_PERSON_DETECTED},
-                    bindHandler(this, &PipelineController::onPersonDetected));
+                    bindHandler(this, &VideoController::onPersonDetected));
     }
-
     void initDynSubscribe(EventCollection& /*out*/) override {}
 
 private:
-    void onSystemStarted(const std::any& /*data*/)
+    void onSystemStarted(const std::any& /*d*/)
     {
-        logInfo("PipelineController::onSystemStarted(): send VIDEO_PIPELINE_START");
+        logInfo("VideoController: send MESSAGE_VIDEO_PIPELINE_START");
         (void)sendMessage(MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_START, NullData{});
-    }
 
+        if (cfg_.autoStop && cfg_.stopCountdownSec > 0)
+        {
+            auto work = makeWork([this]{ onAutoStop(); });
+            work->ensureLife(weak_from_this());
+            work->setTimingPolicy
+                (DelayOncePolicy::make(std::chrono::seconds(cfg_.stopCountdownSec)));
+            (void)submitWorkable(std::move(work));
+            logInfo("VideoController: auto-stop in {}s", cfg_.stopCountdownSec);
+        }
+    }
+    void onAutoStop()
+    {
+        logInfo("VideoController: send MESSAGE_VIDEO_PIPELINE_STOP (auto-stop)");
+        (void)sendMessage(MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_STOP, NullData{});
+    }
     void onPersonDetected(const std::any& data)
     {
         if (data.type() == typeid(PersonDetectedData))
         {
             const auto& p = std::any_cast<const PersonDetectedData&>(data);
-            logInfo("PipelineController::onPersonDetected(): person detected (count={}), light LED 1s",
-                         p.count);
+            logInfo("person detected: count={} maxConfidence={:.2f}", p.count, p.maxConfidence);
         }
-        (void)sendMessage(MODULE_LED, MESSAGE_LED_TURN_ON, LedTurnOnData{true, 1000});
     }
+
+    AppVideoConfig cfg_;
 };
 
-#endif // PIPELINE_CONTROLLER_H
+#endif // VIDEO_CONTROLLER_H

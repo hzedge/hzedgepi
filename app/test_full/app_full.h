@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef APP_WAKEWORD_DEMO_H
-#define APP_WAKEWORD_DEMO_H
+#ifndef APP_FULL_H
+#define APP_FULL_H
 
 #include <filesystem>
 #include <memory>
@@ -25,40 +25,34 @@
 #include "audio_detector.h"
 #include "led_api.h"
 #include "led_control_listener.h"
-#include "wakeword_pipeline_controller.h"
+#include "full_controller.h"
 #include "system_control_service.h"
 #include "video_api.h"
 #include "video_detector.h"
+#include "full_app_config.h"
 
-inline std::filesystem::path appExecutableDir()
-{
-    std::error_code ec;
-    const std::filesystem::path exe = std::filesystem::canonical("/proc/self/exe", ec);
-    if (ec) { return std::filesystem::current_path(); }
-    return exe.parent_path();
-}
-
-// 唤醒词演示 App：音频常驻 + 词控视频启停 + 人像控灯 + 词控灯
-class AppWakewordDemo final : public AppBase
+// 音频常驻 + 词控视频启停 + 人像控灯 + 词控灯
+class AppFull final : public AppBase
 {
 public:
-    AppWakewordDemo(std::string ledConfigPath, std::string videoConfigPath,
-                    std::string audioConfigPath, std::string logDir, std::string logBaseName)
+    AppFull(std::string ledConfigPath, 
+            std::string videoConfigPath,
+            std::string audioConfigPath, 
+            FullAppConfig appCfg, 
+            std::string logDir, 
+            std::string logBaseName)
         : ledConfigPath_(std::move(ledConfigPath)),
           videoConfigPath_(std::move(videoConfigPath)),
           audioConfigPath_(std::move(audioConfigPath)),
+          appConfig_(appCfg),
           logDir_(std::move(logDir)),
-          logBaseName_(std::move(logBaseName)),
-          ledListener_(std::make_shared<mod_led::LedControlListener>(ledConfigPath_)),
-          videoDetector_(std::make_shared<mod_video::VideoDetector>(videoConfigPath_)),
-          audioDetector_(std::make_shared<mod_audio::AudioDetector>(audioConfigPath_)),
-          pipelineController_(std::make_shared<WakewordPipelineController>())
+          logBaseName_(std::move(logBaseName))
     {
     }
-    ~AppWakewordDemo() override = default;
+    ~AppFull() override = default;
 
-    AppWakewordDemo(const AppWakewordDemo&) = delete;
-    AppWakewordDemo& operator=(const AppWakewordDemo&) = delete;
+    AppFull(const AppFull&) = delete;
+    AppFull& operator=(const AppFull&) = delete;
 
 private:
     logger::LoggerSingleton::Config buildLoggerCfg() override
@@ -80,11 +74,11 @@ private:
         {
             { MODULE_LED,   { EVENT_LED_ON, EVENT_LED_OFF } },
             { MODULE_VIDEO, { EVENT_VIDEO_PERSON_DETECTED,
-                            EVENT_VIDEO_PIPELINE_STARTED,
-                            EVENT_VIDEO_PIPELINE_STOPPED } },
+                              EVENT_VIDEO_PIPELINE_STARTED,
+                              EVENT_VIDEO_PIPELINE_STOPPED } },
             { MODULE_AUDIO, { EVENT_AUDIO_WORD_DETECTED,
-                            EVENT_AUDIO_PIPELINE_STARTED,
-                            EVENT_AUDIO_PIPELINE_STOPPED } },
+                              EVENT_AUDIO_PIPELINE_STARTED,
+                              EVENT_AUDIO_PIPELINE_STOPPED } },
         };
     }
 
@@ -101,21 +95,26 @@ private:
     void buildRegistrations(SystemSeeds::KeyedSubscribers& subscribersReg,
                             SystemSeeds::KeyedListeners& listenersReg) override
     {
+        auto ledListener = std::make_shared<mod_led::LedControlListener>(ledConfigPath_);
+        auto videoDetector = std::make_shared<mod_video::VideoDetector>(videoConfigPath_);
+        auto audioDetector = std::make_shared<mod_audio::AudioDetector>(audioConfigPath_);
+        auto fullController = std::make_shared<FullController>(appConfig_);
+
         subscribersReg = SystemSeeds::KeyedSubscribers
         {
-            { { MODULE_SYSTEM_CONTROL, EVENT_SYSCTRL_SYSTEM_STARTED }, { pipelineController_ } },
-            { { MODULE_VIDEO, EVENT_VIDEO_PERSON_DETECTED },           { pipelineController_ } },
-            { { MODULE_AUDIO, EVENT_AUDIO_WORD_DETECTED },             { pipelineController_ } },
+            { { MODULE_SYSTEM_CONTROL, EVENT_SYSCTRL_SYSTEM_STARTED }, { fullController } },
+            { { MODULE_VIDEO, EVENT_VIDEO_PERSON_DETECTED },           { fullController } },
+            { { MODULE_AUDIO, EVENT_AUDIO_WORD_DETECTED },             { fullController } },
         };
 
         listenersReg = SystemSeeds::KeyedListeners
         {
-            { { MODULE_LED,   MESSAGE_LED_TURN_ON },          ledListener_ },
-            { { MODULE_LED,   MESSAGE_LED_TURN_OFF },         ledListener_ },
-            { { MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_START }, videoDetector_ },
-            { { MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_STOP },  videoDetector_ },
-            { { MODULE_AUDIO, MESSAGE_AUDIO_PIPELINE_START }, audioDetector_ },
-            { { MODULE_AUDIO, MESSAGE_AUDIO_PIPELINE_STOP },  audioDetector_ },
+            { { MODULE_LED,   MESSAGE_LED_TURN_ON },          ledListener },
+            { { MODULE_LED,   MESSAGE_LED_TURN_OFF },         ledListener },
+            { { MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_START }, videoDetector },
+            { { MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_STOP },  videoDetector },
+            { { MODULE_AUDIO, MESSAGE_AUDIO_PIPELINE_START }, audioDetector },
+            { { MODULE_AUDIO, MESSAGE_AUDIO_PIPELINE_STOP },  audioDetector },
         };
     }
 
@@ -126,12 +125,9 @@ private:
     std::string ledConfigPath_;
     std::string videoConfigPath_;
     std::string audioConfigPath_;
+    FullAppConfig appConfig_;
     std::string logDir_;
     std::string logBaseName_;
-    std::shared_ptr<mod_led::LedControlListener>  ledListener_;
-    std::shared_ptr<mod_video::VideoDetector>     videoDetector_;
-    std::shared_ptr<mod_audio::AudioDetector>     audioDetector_;
-    std::shared_ptr<WakewordPipelineController>   pipelineController_;
 };
 
-#endif // APP_WAKEWORD_DEMO_H
+#endif // APP_FULL_H

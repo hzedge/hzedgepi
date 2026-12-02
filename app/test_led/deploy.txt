@@ -1,0 +1,11 @@
+Deploy to board:
+
+~tests/test_led/
+├── app_led
+├── led_config.json
+├── app_led_config.json
+│
+└── log/           # generated automatically
+
+# run this demo:
+./app_led

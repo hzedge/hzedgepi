@@ -15,9 +15,21 @@
 #ifndef APP_BASE_H
 #define APP_BASE_H
 
+#include <filesystem>
 #include <functional>
 #include "delivery_bus.h"
 #include "support/logger/logger.h"
+
+inline std::filesystem::path appExecutableDir()
+{
+    std::error_code ec;
+    const std::filesystem::path exe = std::filesystem::canonical("/proc/self/exe", ec);
+    if (ec)
+    {
+        return std::filesystem::current_path();
+    }
+    return exe.parent_path();
+} 
 
 // 应用启动基类：start()是固定的启动流程（模板设计模式），
 // 子类只实现4个build* 钩子，声明本App需要的符号与必要组件。

@@ -1,15 +1,18 @@
 Deploy to board:
 
-~tests/test_stress/
-├── app_stress_test
+~tests/test_audio/
+├── app_full
+├── audio_config.json
 ├── video_config.json
 ├── led_config.json
+├── app_full_config.json
 │   
 ├── models/
 │   ├── yolo11_rk3566.rknn
-│   └── coco_80_labels_list.txt
+│   ├── coco_80_labels_list.txt
+│   └── ds_cnn_l_quantized.tflite
 │
 └── log/           # this dir is generated automatically
 
 # run this demo:
-./app_stress_test
+./app_full

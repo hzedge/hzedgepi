@@ -24,33 +24,22 @@
 #include <utility>
 
 #include "app_base.h"
-#include "led_api.h"
-#include "led_control_listener.h"
-#include "pipeline_controller.h"
+#include "video_controller.h"
 #include "system_control_service.h"
 #include "video_api.h"
 #include "video_detector.h"
 
-inline std::filesystem::path appExecutableDir()
-{
-    std::error_code ec;
-    const std::filesystem::path exe = std::filesystem::canonical("/proc/self/exe", ec);
-    if (ec) { return std::filesystem::current_path(); }
-    return exe.parent_path();
-}
-
 class AppVideoTest final : public AppBase
 {
 public:
-    AppVideoTest(std::string ledConfigPath, std::string videoConfigPath,
-               std::string logDir, std::string logBaseName)
-        : ledConfigPath_(std::move(ledConfigPath)),
-          videoConfigPath_(std::move(videoConfigPath)),
+    AppVideoTest(std::string videoConfigPath,
+                 AppVideoConfig appConfig,
+                 std::string logDir, 
+                 std::string logBaseName)
+        : videoConfigPath_(std::move(videoConfigPath)),
+          appConfig_(appConfig),
           logDir_(std::move(logDir)),
-          logBaseName_(std::move(logBaseName)),
-          ledListener_(std::make_shared<mod_led::LedControlListener>(ledConfigPath_)),
-          videoDetector_(std::make_shared<mod_video::VideoDetector>(videoConfigPath_)),
-          pipelineController_(std::make_shared<PipelineController>())
+          logBaseName_(std::move(logBaseName))
     {
     }
     ~AppVideoTest() override = default;
@@ -76,10 +65,14 @@ private:
     {
         return SystemSeeds::DeliverySymbols
         {
-            { MODULE_LED,   { EVENT_LED_ON, EVENT_LED_OFF } },
-            { MODULE_VIDEO, { EVENT_VIDEO_PERSON_DETECTED,
-                              EVENT_VIDEO_PIPELINE_STARTED,
-                              EVENT_VIDEO_PIPELINE_STOPPED } },
+            { 
+                MODULE_VIDEO, 
+                { 
+                    EVENT_VIDEO_PERSON_DETECTED, 
+                    EVENT_VIDEO_PIPELINE_STARTED, 
+                    EVENT_VIDEO_PIPELINE_STOPPED 
+                } 
+            }
         };
     }
 
@@ -87,26 +80,32 @@ private:
     {
         return SystemSeeds::DeliverySymbols
         {
-            { MODULE_LED,   { MESSAGE_LED_TURN_ON, MESSAGE_LED_TURN_OFF } },
-            { MODULE_VIDEO, { MESSAGE_VIDEO_PIPELINE_START, MESSAGE_VIDEO_PIPELINE_STOP } },
+            { 
+                MODULE_VIDEO, 
+                { 
+                    MESSAGE_VIDEO_PIPELINE_START, 
+                    MESSAGE_VIDEO_PIPELINE_STOP 
+                } 
+            }
         };
     }
 
     void buildRegistrations(SystemSeeds::KeyedSubscribers& subscribersReg,
                             SystemSeeds::KeyedListeners& listenersReg) override
     {
+        auto videoDetector = std::make_shared<mod_video::VideoDetector>(videoConfigPath_);
+        auto videoController = std::make_shared<VideoController>(appConfig_);
+
         subscribersReg = SystemSeeds::KeyedSubscribers
         {
-            { { MODULE_SYSTEM_CONTROL, EVENT_SYSCTRL_SYSTEM_STARTED }, { pipelineController_ } },
-            { { MODULE_VIDEO, EVENT_VIDEO_PERSON_DETECTED },           { pipelineController_ } },
+            { { MODULE_SYSTEM_CONTROL, EVENT_SYSCTRL_SYSTEM_STARTED }, { videoController } },
+            { { MODULE_VIDEO, EVENT_VIDEO_PERSON_DETECTED },           { videoController } },
         };
 
         listenersReg = SystemSeeds::KeyedListeners
         {
-            { { MODULE_LED, MESSAGE_LED_TURN_ON },  ledListener_ },
-            { { MODULE_LED, MESSAGE_LED_TURN_OFF }, ledListener_ },
-            { { MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_START }, videoDetector_ },
-            { { MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_STOP  }, videoDetector_ },
+            { { MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_START }, videoDetector },
+            { { MODULE_VIDEO, MESSAGE_VIDEO_PIPELINE_STOP  }, videoDetector },
         };
     }
 
@@ -117,13 +116,10 @@ private:
 
     void cleantmp() override {}
 
-    std::string ledConfigPath_;
     std::string videoConfigPath_;
+    AppVideoConfig appConfig_;
     std::string logDir_;
     std::string logBaseName_;
-    std::shared_ptr<mod_led::LedControlListener>  ledListener_;
-    std::shared_ptr<mod_video::VideoDetector>     videoDetector_;
-    std::shared_ptr<PipelineController>           pipelineController_;
 };
 
 #endif // APP_VIDEO_TEST_H

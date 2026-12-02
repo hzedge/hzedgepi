@@ -1,10 +1,9 @@
 Deploy to board:
 
 ~tests/test_audio/
-├── app_wakeword_demo
+├── app_audio
 ├── audio_config.json
-├── video_config.json
-├── led_config.json
+├── app_audio_config.json
 │   
 ├── models/
 │   ├── yolo11_rk3566.rknn
@@ -14,4 +13,4 @@ Deploy to board:
 └── log/           # this dir is generated automatically
 
 # run this demo:
-./app_wakeword_demo
+./app_audio

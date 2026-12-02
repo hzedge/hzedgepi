@@ -2,9 +2,9 @@ Deploy to board:
 
 # rknn version
 ~tests/test_video/
-├── app_video_test
+├── app_video
 ├── video_config.json
-├── led_config.json
+├── app_video_config.json
 │   
 ├── models/
 │   ├── yolo11_rk3566.rknn
@@ -13,13 +13,13 @@ Deploy to board:
 └── log/           # this dir is generated automatically
 
 # run this demo:
-./app_video_test
+./app_video
 
 # tflite version
 ~tests/test_video/
-├── app_video_test
+├── app_video
 ├── video_config.json
-├── led_config.json
+├── app_video_config.json
 │   
 ├── models/
 │   ├── ssd_mobilenet_v1.tflite
@@ -28,4 +28,4 @@ Deploy to board:
 └── log/           # this dir is generated automatically
 
 # run this demo:
-./app_video_test
+./app_video

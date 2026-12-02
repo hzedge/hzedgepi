@@ -15,26 +15,29 @@
 #include <filesystem>
 #include <string>
 
-#include "app_wakeword_demo.h"
+#include "app_audio_test.h"
+#include "app_audio_config.h"
 
 int main(int argc, char* argv[])
 {
     const std::filesystem::path exeDir = appExecutableDir();
 
-    std::string ledConfigPath   = (exeDir / "led_config.json").string();
-    std::string videoConfigPath = (exeDir / "video_config.json").string();
     std::string audioConfigPath = (exeDir / "audio_config.json").string();
-    if (argc >= 4)
+    std::string appAudioConfigPath = (exeDir / "app_audio_config.json").string();
+
+    if (argc >= 3)
     {
-        ledConfigPath   = argv[1];
-        videoConfigPath = argv[2];
-        audioConfigPath = argv[3];
+        audioConfigPath = argv[1];
+        appAudioConfigPath = argv[2];
     }
 
-    const std::string logDir      = (exeDir / "log").string();
-    const std::string logBaseName = "wakeword";
+    AppAudioConfig appCfg{};
+    if (!loadAppAudioConfig(appAudioConfigPath, appCfg))
+    {
+        logWarn("use default");
+    } 
 
-    AppWakewordDemo app(ledConfigPath, videoConfigPath, audioConfigPath, logDir, logBaseName);
+    AppAudioTest app(audioConfigPath, appCfg, (exeDir / "log").string(), "audio");
     app.start();
     return 0;
 }

@@ -16,23 +16,27 @@
 #include <string>
 
 #include "app_video_test.h"
+#include "app_video_config.h"
 
 int main(int argc, char* argv[])
 {
     const std::filesystem::path exeDir = appExecutableDir();
 
-    std::string ledConfigPath   = (exeDir / "led_config.json").string();
-    std::string videoConfigPath = (exeDir / "video_config.json").string();
-    if (argc >= 3)
-    {
-        ledConfigPath   = argv[1];
-        videoConfigPath = argv[2];
+    std::string videoConfigPath    = (exeDir / "video_config.json").string();
+    std::string appVideoConfigPath = (exeDir / "app_video_config.json").string();
+    if (argc >= 3) 
+    { 
+        videoConfigPath = argv[1]; 
+        appVideoConfigPath = argv[2]; 
     }
 
-    const std::string logDir      = (exeDir / "log").string();
-    const std::string logBaseName = "app";
+    AppVideoConfig appCfg{};
+    if (!loadAppVideoConfig(appVideoConfigPath, appCfg))
+    {
+        logWarn("main(): use default video app config");
+    }
 
-    AppVideoTest app(ledConfigPath, videoConfigPath, logDir, logBaseName);
+    AppVideoTest app(videoConfigPath, appCfg, (exeDir / "log").string(), "video");
     app.start();
     return 0;
 }

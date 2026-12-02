@@ -212,6 +212,7 @@ public:
         return execute(m_config.release);
     }
 
+private:
     ErrorCode execute(const LedCommandPtr& cmd)
     {
         if (!cmd)
@@ -219,12 +220,6 @@ public:
             return ErrorCode::SUCCESS;
         }
         return cmd->execute();
-    }
-
-    // backward compatible, not used
-    ErrorCode doAction(const std::string& path, const std::string& value)
-    {
-        return writeFile(path, value);
     }
 
 private:

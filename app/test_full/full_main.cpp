@@ -12,11 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include <cstdlib>
 #include <filesystem>
 #include <string>
 
-#include "app_stress_test.h"
+#include "app_full.h"
 
 int main(int argc, char* argv[])
 {
@@ -24,26 +23,27 @@ int main(int argc, char* argv[])
 
     std::string ledConfigPath   = (exeDir / "led_config.json").string();
     std::string videoConfigPath = (exeDir / "video_config.json").string();
+    std::string audioConfigPath = (exeDir / "audio_config.json").string();
+    std::string appConfigPath   = (exeDir / "app_full_config.json").string();
 
-    // 压测参数（默认值，可通过命令行覆盖）
-    std::uint32_t burstSize  = 500;   // 每周期消息数/任务数
-    std::uint32_t intervalMs = 1000;  // 压测周期（毫秒）
-    std::uint32_t ledDelayMs = 50;    // LED 定时熄灭时延（毫秒）
-
-    if (argc >= 6)
+    if (argc >= 5)
     {
         ledConfigPath   = argv[1];
         videoConfigPath = argv[2];
-        burstSize       = static_cast<std::uint32_t>(std::strtoul(argv[3], nullptr, 10));
-        intervalMs      = static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10));
-        ledDelayMs      = static_cast<std::uint32_t>(std::strtoul(argv[5], nullptr, 10));
+        audioConfigPath = argv[3];
+        appConfigPath   = argv[4];
+    }
+
+    FullAppConfig appCfg{};
+    if (!loadFullAppConfig(appConfigPath, appCfg))
+    {
+        logWarn("main(): use default app config");
     }
 
     const std::string logDir      = (exeDir / "log").string();
-    const std::string logBaseName = "stress";
+    const std::string logBaseName = "full";
 
-    AppStressTest app(ledConfigPath, videoConfigPath, logDir, logBaseName,
-                      burstSize, intervalMs, ledDelayMs);
+    AppFull app(ledConfigPath, videoConfigPath, audioConfigPath, appCfg, logDir, logBaseName);
     app.start();
     return 0;
 }

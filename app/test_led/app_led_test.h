@@ -14,14 +14,18 @@ class AppLedTest final : public AppBase
 {
 public:
     AppLedTest(std::string ledConfigPath, 
-               LedBlinkConfig blink,
+               std::string appLedConfigPath,
                std::string logDir, 
                std::string logBaseName)
         : ledConfigPath_(std::move(ledConfigPath)), 
-          blink_(blink),
           logDir_(std::move(logDir)), 
           logBaseName_(std::move(logBaseName))
-    {}
+    {
+        if (!loadLedBlinkConfig(appLedConfigPath, blink_))
+        {
+            logWarn("AppLedTest: use default led blink config");
+        }
+    }
 
 private:
     logger::LoggerSingleton::Config buildLoggerCfg() override

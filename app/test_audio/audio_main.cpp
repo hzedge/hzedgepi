@@ -24,20 +24,13 @@ int main(int argc, char* argv[])
 
     std::string audioConfigPath = (exeDir / "audio_config.json").string();
     std::string appAudioConfigPath = (exeDir / "app_audio_config.json").string();
-
     if (argc >= 3)
     {
         audioConfigPath = argv[1];
         appAudioConfigPath = argv[2];
     }
 
-    AppAudioConfig appCfg{};
-    if (!loadAppAudioConfig(appAudioConfigPath, appCfg))
-    {
-        logWarn("use default");
-    } 
-
-    AppAudioTest app(audioConfigPath, appCfg, (exeDir / "log").string(), "audio");
+    AppAudioTest app(audioConfigPath, appAudioConfigPath, (exeDir / "log").string(), "audio");
     app.start();
     return 0;
 }

@@ -52,7 +52,7 @@ private:
     void onWord(const std::string& word, float confidence, double timeSec);
 
     std::string    configPath_;
-    AudioAppConfig cfg_;
+    AudioConfig cfg_;
     AudioService   service_;
     std::atomic<bool> running_{false};
 };

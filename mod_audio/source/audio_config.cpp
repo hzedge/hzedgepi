@@ -56,7 +56,7 @@ std::string resolvePath(const std::string& baseDir, const std::string& p)
 
 } // namespace
 
-bool loadAudioConfig(const std::string& configPath, AudioAppConfig& out)
+bool loadAudioConfig(const std::string& configPath, AudioConfig& out)
 {
     std::string text;
     if (!readFile(configPath, text))

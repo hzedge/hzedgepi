@@ -367,7 +367,7 @@ snd_pcm_t* openCapture(const char* device, std::uint32_t channels, std::uint32_t
 
 struct AudioService::Impl
 {
-    AudioAppConfig cfg;
+    AudioConfig cfg;
 
     TFLiteModel model;
     MfccFrontend frontend;
@@ -405,7 +405,7 @@ struct AudioService::Impl
     std::thread inferenceThread;
     std::atomic<bool> stop{false};
 
-    bool init(const AudioAppConfig& c);
+    bool init(const AudioConfig& c);
     void captureLoop();
     void inferenceLoop(const WordDetectedCallback& cb);
     void runInference();
@@ -420,7 +420,7 @@ AudioService::~AudioService()
     stop();
 }
 
-bool AudioService::init(const AudioAppConfig& cfg)
+bool AudioService::init(const AudioConfig& cfg)
 {
     return impl_->init(cfg);
 }
@@ -458,7 +458,7 @@ void AudioService::stop()
     }
 }
 
-bool AudioService::Impl::init(const AudioAppConfig& c)
+bool AudioService::Impl::init(const AudioConfig& c)
 {
     cfg = c;
 

@@ -30,13 +30,7 @@ int main(int argc, char* argv[])
         appVideoConfigPath = argv[2]; 
     }
 
-    AppVideoConfig appCfg{};
-    if (!loadAppVideoConfig(appVideoConfigPath, appCfg))
-    {
-        logWarn("main(): use default video app config");
-    }
-
-    AppVideoTest app(videoConfigPath, appCfg, (exeDir / "log").string(), "video");
+    AppVideoTest app(videoConfigPath, appVideoConfigPath, (exeDir / "log").string(), "video");
     app.start();
     return 0;
 }

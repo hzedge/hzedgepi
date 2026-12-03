@@ -34,7 +34,7 @@ private:
     void onFrame(const object_detect_result_list& results);
 
     std::string configPath_;
-    VideoAppConfig cfg_;
+    VideoConfig cfg_;
     VideoService service_;
     std::atomic<bool> running_{false};
 };

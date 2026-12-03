@@ -25,7 +25,6 @@ int main(int argc, char* argv[])
     std::string videoConfigPath = (exeDir / "video_config.json").string();
     std::string audioConfigPath = (exeDir / "audio_config.json").string();
     std::string appConfigPath   = (exeDir / "app_full_config.json").string();
-
     if (argc >= 5)
     {
         ledConfigPath   = argv[1];
@@ -34,16 +33,8 @@ int main(int argc, char* argv[])
         appConfigPath   = argv[4];
     }
 
-    FullAppConfig appCfg{};
-    if (!loadFullAppConfig(appConfigPath, appCfg))
-    {
-        logWarn("main(): use default app config");
-    }
-
-    const std::string logDir      = (exeDir / "log").string();
-    const std::string logBaseName = "full";
-
-    AppFull app(ledConfigPath, videoConfigPath, audioConfigPath, appCfg, logDir, logBaseName);
+    AppFull app(ledConfigPath, videoConfigPath, audioConfigPath, appConfigPath, 
+                (exeDir / "log").string(), "full");
     app.start();
     return 0;
 }

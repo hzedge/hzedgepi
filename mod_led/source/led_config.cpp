@@ -39,56 +39,51 @@ bool readFile(const std::string& path, std::string& out)
     return true;
 }
 
-bool readCommand(const json::Value& v, led::LedCommandPtr& out)
+bool readAction(const json::Value& v, LedAction& out)
 {
-    // 叶子：{"path": "...", "value": "..."}
+    out.commands.clear();
+
+    // 叶子：{"path":"...", "value":"..."}
     if (v.IsObject())
     {
-        std::string path;
-        std::string val;
+        std::string path, val;
         if (v.HasMember("path") && v["path"].IsString())
         {
             path = v["path"].GetString();
-        }
+        } 
         if (v.HasMember("value") && v["value"].IsString())
         {
             val = v["value"].GetString();
-        }
+        } 
         if (path.empty())
         {
             return false;
-        }
-        out = std::make_shared<led::LedCommandWrite>(std::move(path), std::move(val));
+        } 
+        out.commands.push_back(LedWriteCommand{std::move(path), std::move(val)});
         return true;
     }
 
-    // 组合：[ {"path":..., "value":...}, ... ]
+    // 组合：[ {...}, {...} ]
     if (v.IsArray())
     {
-        auto seq = std::make_shared<led::LedCommandCombo>();
         for (const auto& item : v.GetArray())
         {
-            led::LedCommandPtr child;
-            if (!readCommand(item, child))
+            LedAction single;
+            if (!readAction(item, single) || single.commands.empty())
             {
-                return false; // 任一子项非法，整条序列无效
-            }
-            seq->add(std::move(child));
+                return false;
+            } 
+            out.commands.insert(out.commands.end(),
+                                single.commands.begin(), single.commands.end());
         }
-        if (seq->empty())
-        {
-            return false;
-        }
-        out = std::move(seq);
-        return true;
+        return !out.commands.empty();
     }
-
     return false;
 }
 
 } // namespace
 
-bool loadLedConfig(const std::string& configPath, LedAppConfig& out)
+bool loadLedConfig(const std::string& configPath, LedConfig& out)
 {
     std::string text;
     if (!readFile(configPath, text))
@@ -109,18 +104,18 @@ bool loadLedConfig(const std::string& configPath, LedAppConfig& out)
         return false;
     }
 
-    if (doc.HasMember("init") && readCommand(doc["init"], out.led.init))
+    if (doc.HasMember("init") && readAction(doc["init"], out.init))
     {
         // ok
     }
     else
     {
         logWarn("loadLedConfig(): 'init' missing/invalid, skip it");
-        out.led.init = nullptr;
+        out.init.commands.clear();
     }
 
-    if (!doc.HasMember("on")  || !readCommand(doc["on"],  out.led.on) ||
-        !doc.HasMember("off") || !readCommand(doc["off"], out.led.off))
+    if (!doc.HasMember("on")  || !readAction(doc["on"],  out.on) ||
+        !doc.HasMember("off") || !readAction(doc["off"], out.off))
     {
         logError("loadLedConfig(): 'on' and 'off' are required");
         return false;
@@ -128,10 +123,10 @@ bool loadLedConfig(const std::string& configPath, LedAppConfig& out)
 
     if (doc.HasMember("release"))
     {
-        if (!readCommand(doc["release"], out.led.release))
+        if (!readAction(doc["release"], out.release))
         {
             logWarn("loadLedConfig(): 'release' invalid, skip it");
-            out.led.release = nullptr;
+            out.release.commands.clear();
         }
     }
 

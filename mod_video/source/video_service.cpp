@@ -12,7 +12,7 @@ VideoService::~VideoService()
     release();
 }
 
-bool VideoService::init(const VideoAppConfig& cfg)
+bool VideoService::init(const VideoConfig& cfg)
 {
     if (inited_.load(std::memory_order_acquire))
     {

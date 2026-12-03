@@ -28,7 +28,7 @@ public:
     VideoService();
     ~VideoService(); // release
 
-    bool init(const VideoAppConfig& cfg);
+    bool init(const VideoConfig& cfg);
     void start(DetectResultCallback cb);
     void stop();
     void release();
@@ -41,7 +41,7 @@ public:
 private:
     void pipelineLoop(const DetectResultCallback& cb);
 
-    VideoAppConfig cfg_;
+    VideoConfig cfg_;
     V4l2Camera cap_;
 #ifndef DISABLE_RKNN
     rknn_app_context_t  rknnAppCtx_{};

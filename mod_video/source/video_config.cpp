@@ -45,7 +45,7 @@ std::string resolvePath(const std::string& baseDir, const std::string& p)
 
 } // namespace
 
-bool loadVideoConfig(const std::string& configPath, VideoAppConfig& out)
+bool loadVideoConfig(const std::string& configPath, VideoConfig& out)
 {
     std::string text;
     if (!readFile(configPath, text))

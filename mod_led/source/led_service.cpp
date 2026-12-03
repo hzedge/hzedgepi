@@ -13,11 +13,44 @@
 // limitations under the License.
 
 #include "led_service.h"
-
+#include "led_config.h"
 #include "support/logger/logger.h"
 
 namespace mod_led
 {
+
+namespace
+{
+
+std::shared_ptr<led::LedCommand> buildActionCommand(const LedAction& action)
+{
+    if (action.commands.empty()) return nullptr;
+
+    if (action.commands.size() == 1)
+    {
+        const auto& c = action.commands.front();
+        return std::make_shared<led::LedCommandWrite>(c.path, c.value);
+    }
+
+    auto combo = std::make_shared<led::LedCommandCombo>();
+    for (const auto& c : action.commands)
+    {
+        combo->add(std::make_shared<led::LedCommandWrite>(c.path, c.value));
+    }
+    return combo;
+}
+
+led::LedCommandSet toLedCommandSet(const LedConfig& cfg)
+{
+    led::LedCommandSet out;
+    out.init    = buildActionCommand(cfg.init);
+    out.on      = buildActionCommand(cfg.on);
+    out.off     = buildActionCommand(cfg.off);
+    out.release = buildActionCommand(cfg.release);
+    return out;
+}
+
+} // namespace
 
 LedService::~LedService()
 {
@@ -30,8 +63,7 @@ bool LedService::loadConfig(const std::string& configPath)
     {
         return false;
     }
-    
-    controller_ = std::make_unique<led::LedController>(config_.led);
+    controller_ = std::make_unique<led::LedController>(toLedCommandSet(config_));
     return true;
 }
 

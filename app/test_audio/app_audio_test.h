@@ -31,14 +31,17 @@ class AppAudioTest final : public AppBase
 {
 public:
     AppAudioTest(std::string audioConfigPath, 
-                 AppAudioConfig appConfig,
+                 std::string appAudioConfigPath,
                  std::string logDir, 
                  std::string logBaseName)
         : audioConfigPath_(std::move(audioConfigPath)),
-          appConfig_(appConfig),
           logDir_(std::move(logDir)),
           logBaseName_(std::move(logBaseName))
     {
+        if (!loadAppAudioConfig(appAudioConfigPath, appConfig_))
+        {
+            logWarn("AppAudioTest: use default audio app config");
+        }
     }
     ~AppAudioTest() override = default;
 

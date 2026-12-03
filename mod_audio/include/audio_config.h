@@ -22,7 +22,7 @@
 namespace mod_audio
 {
 
-struct AudioAppConfig
+struct AudioConfig
 {
     // ---- capture ----
     std::string device       = "hw:0,0";
@@ -47,7 +47,7 @@ struct AudioAppConfig
     std::vector<std::string> reportWords;
 };
 
-bool loadAudioConfig(const std::string& configPath, AudioAppConfig& out);
+bool loadAudioConfig(const std::string& configPath, AudioConfig& out);
 
 } // namespace mod_audio
 

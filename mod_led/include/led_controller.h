@@ -26,19 +26,19 @@
 #include <vector>
 
 // use case (single command for each action)：
-//     led::LedConfig config;
-//     config.init    = std::make_shared<led::LedCommandWrite>("/sys/class/leds/gpio3d3/trigger",    "none");
-//     config.on      = std::make_shared<led::LedCommandWrite>("/sys/class/leds/gpio3d3/brightness", "1");
-//     config.off     = std::make_shared<led::LedCommandWrite>("/sys/class/leds/gpio3d3/brightness", "0");
-//     config.release = std::make_shared<led::LedCommandWrite>("/sys/class/leds/gpio3d3/brightness", "0");
+//     led::LedCommandSet commands;
+//     commands.init    = std::make_shared<led::LedCommandWrite>("/sys/class/leds/gpio3d3/trigger",    "none");
+//     commands.on      = std::make_shared<led::LedCommandWrite>("/sys/class/leds/gpio3d3/brightness", "1");
+//     commands.off     = std::make_shared<led::LedCommandWrite>("/sys/class/leds/gpio3d3/brightness", "0");
+//     commands.release = std::make_shared<led::LedCommandWrite>("/sys/class/leds/gpio3d3/brightness", "0");
 //
 // use case (multiple commands in one action)：
 //     auto init = std::make_shared<led::LedCommandCombo>();
 //     init->add(std::make_shared<led::LedCommandWrite>("/sys/class/leds/gpio3d3/trigger",    "none"));
 //     init->add(std::make_shared<led::LedCommandWrite>("/sys/class/leds/gpio3d3/brightness", "0"));
-//     config.init = init;
+//     commands.init = init;
 //
-//     led::LedController ctrl(config);
+//     led::LedController ctrl(commands);
 //     ctrl.init();
 //     ctrl.on();
 //     ctrl.off();
@@ -179,7 +179,7 @@ private:
     std::vector<LedCommandPtr> commands_;
 };
 
-struct LedConfig
+struct LedCommandSet
 {
     LedCommandPtr init    = nullptr;
     LedCommandPtr on      = nullptr;
@@ -190,26 +190,26 @@ struct LedConfig
 class LedController
 {
 public:
-    explicit LedController(const LedConfig& config) : m_config(config) {}
+    explicit LedController(const LedCommandSet& cmds) : ledCommands_(cmds)  {}
 
     ErrorCode init()
     {
-        return execute(m_config.init);
+        return execute(ledCommands_.init);
     }
 
     ErrorCode on()
     {
-        return execute(m_config.on);
+        return execute(ledCommands_.on);
     }
 
     ErrorCode off()
     {
-        return execute(m_config.off);
+        return execute(ledCommands_.off);
     }
 
     ErrorCode release()
     {
-        return execute(m_config.release);
+        return execute(ledCommands_.release);
     }
 
 private:
@@ -223,7 +223,7 @@ private:
     }
 
 private:
-    LedConfig m_config;
+    LedCommandSet ledCommands_;
 };
 
 } // namespace led

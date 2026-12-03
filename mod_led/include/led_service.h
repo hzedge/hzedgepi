@@ -44,7 +44,7 @@ public:
     }
 
 private:
-    LedAppConfig config_;
+    LedConfig config_;
     std::unique_ptr<led::LedController> controller_;
     std::atomic<bool> on_{false};
     std::atomic<bool> released_{false};

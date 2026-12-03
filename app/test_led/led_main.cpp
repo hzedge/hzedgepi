@@ -13,11 +13,7 @@ int main(int argc, char* argv[])
         appLedConfigPath = argv[2]; 
     }
 
-    LedBlinkConfig blink{};
-    if (!loadLedBlinkConfig(appLedConfigPath, blink))
-        logWarn("main(): use default led blink config");
-
-    AppLedTest app(ledConfigPath, blink, (exeDir / "log").string(), "led");
+    AppLedTest app(ledConfigPath, appLedConfigPath, (exeDir / "log").string(), "led");
     app.start();
     return 0;
 }

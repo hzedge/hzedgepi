@@ -7,7 +7,7 @@
 namespace mod_video
 {
 
-struct VideoAppConfig
+struct VideoConfig
 {
     std::string device = "/dev/video0";
     std::int32_t  width  = 800;
@@ -20,7 +20,7 @@ struct VideoAppConfig
     std::int32_t  inferEveryNFrames = 1;  // 跳帧：每N帧推理一次；1=不跳帧，建议TFLite时在配置文件中设置3~5
 };
 
-bool loadVideoConfig(const std::string& configPath, VideoAppConfig& out);
+bool loadVideoConfig(const std::string& configPath, VideoConfig& out);
 
 } // namespace mod_video
 

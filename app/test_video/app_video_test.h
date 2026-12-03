@@ -33,14 +33,17 @@ class AppVideoTest final : public AppBase
 {
 public:
     AppVideoTest(std::string videoConfigPath,
-                 AppVideoConfig appConfig,
+                 std::string appVideoConfigPath,
                  std::string logDir, 
                  std::string logBaseName)
         : videoConfigPath_(std::move(videoConfigPath)),
-          appConfig_(appConfig),
           logDir_(std::move(logDir)),
           logBaseName_(std::move(logBaseName))
     {
+        if (!loadAppVideoConfig(appVideoConfigPath, appConfig_))
+        {
+            logWarn("AppVideoTest: use default video app config");
+        }
     }
     ~AppVideoTest() override = default;
 

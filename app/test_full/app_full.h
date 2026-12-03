@@ -38,16 +38,19 @@ public:
     AppFull(std::string ledConfigPath, 
             std::string videoConfigPath,
             std::string audioConfigPath, 
-            FullAppConfig appCfg, 
+            std::string appConfigPath,
             std::string logDir, 
             std::string logBaseName)
         : ledConfigPath_(std::move(ledConfigPath)),
           videoConfigPath_(std::move(videoConfigPath)),
           audioConfigPath_(std::move(audioConfigPath)),
-          appConfig_(appCfg),
           logDir_(std::move(logDir)),
           logBaseName_(std::move(logBaseName))
     {
+        if (!loadFullAppConfig(appConfigPath, appConfig_))
+        {
+            logWarn("AppFull: use default app config");
+        }
     }
     ~AppFull() override = default;
 

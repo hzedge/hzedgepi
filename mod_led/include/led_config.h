@@ -16,19 +16,33 @@
 #define MOD_LED_LED_CONFIG_H
 
 #include <string>
-#include "led_controller.h"
+#include <vector>
 
 namespace mod_led
 {
 
-// LED配置：LedController需要的action。
-struct LedAppConfig
+// 一条写文件命令
+struct LedWriteCommand
 {
-    led::LedConfig led = {};
+    std::string path;
+    std::string value;
 };
 
-// 从JSON文件读取LED配置；成功返回true。
-bool loadLedConfig(const std::string& configPath, LedAppConfig& out);
+// 一个动作 = 一组顺序执行的写命令；空commands表示无此动作
+struct LedAction
+{
+    std::vector<LedWriteCommand> commands;
+};
+
+struct LedConfig
+{
+    LedAction init;
+    LedAction on;
+    LedAction off;
+    LedAction release;
+};
+
+bool loadLedConfig(const std::string& configPath, LedConfig& out);
 
 } // namespace mod_led
 

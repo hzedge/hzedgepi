@@ -1,0 +1,15 @@
+{
+    "camera": {
+        "device": "/dev/video0",
+        "width":  800,
+        "height": 600,
+        "fps":    30
+    },
+    "model": {
+        "model_path":  "models/yolo11_rk3566.rknn",
+        "label_path": "models/coco_80_labels_list.txt"
+    },
+    "person_class_id": 0,
+    "tflite_threads": 2,
+    "infer_every_n_frames": 5
+}

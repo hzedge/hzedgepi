@@ -1,0 +1,19 @@
+# rknn version
+cd /home/user/workspace/hzedgepi
+
+cmake -S . -B build_aarch64 \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/rk3566-aarch64.toolchain.cmake \
+  -DCMAKE_BUILD_TYPE=Release
+
+cmake --build build_aarch64 -j$(nproc)
+
+
+# no rknn version
+cd /home/user/workspace/hzedgepi
+
+cmake -S . -B build_aarch64_no_rknn \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/rk3566-aarch64.toolchain.cmake \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DDISABLE_RKNN=ON
+
+cmake --build build_aarch64_no_rknn -j$(nproc)

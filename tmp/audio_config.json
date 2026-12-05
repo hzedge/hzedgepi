@@ -1,0 +1,26 @@
+{
+    "capture": {
+        "device":   "plughw:1,0",
+        "rate":     48000,
+        "channels": 2
+    },
+    "model": {
+        "model_rate":     16000,
+        "window_samples": 16000,
+        "num_threads":    2,
+        "model_path":     "model/ds_cnn_l_quantized.tflite",
+        "labels": [
+            "_silence_", "_unknown_",
+            "yes", "no", "up", "down", "left", "right",
+            "on", "off", "stop", "go"
+        ]
+    },
+    "window": {
+        "slice_ms":  250,
+        "avg_window": 4
+    },
+    "detect": {
+        "threshold":    0.5,
+        "report_words": ["go", "stop", "yes", "no"]
+    }
+}

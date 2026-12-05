@@ -1,6 +1,5 @@
 /build_*/
 /.vscode/
-/tmp/
 /materials/
 
 /third_party/rknn/rknpu2/Linux/

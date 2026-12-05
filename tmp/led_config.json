@@ -1,0 +1,14 @@
+{
+    "init":[
+        { "path": "/sys/class/leds/gpio3d3/trigger", "value": "none" },
+        { "path": "/sys/class/leds/gpio3d3/brightness", "value": "0" }
+    ],
+    "on": {
+        "path":  "/sys/class/leds/gpio3d3/brightness",
+        "value": "1"
+    },
+    "off": {
+        "path":  "/sys/class/leds/gpio3d3/brightness",
+        "value": "0"
+    }
+}

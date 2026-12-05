@@ -1,0 +1,5 @@
+{
+    "interval_ms":    1000,
+    "on_duration_ms": 200,
+    "method":         "auto"
+}
